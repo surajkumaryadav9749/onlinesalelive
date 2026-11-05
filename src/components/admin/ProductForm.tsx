@@ -5,21 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Save, AlertCircle, Plus, Trash2 } from 'lucide-react';
 import { MarketplaceName, DealType } from '@/types';
-
-interface MarketplaceInput {
-  name: MarketplaceName;
-  price: number | string;
-  originalPrice?: number | string;
-  url: string;
-  affiliateUrl?: string;
-  isAffiliate?: boolean;
-  isActive?: boolean;
-  inStock: boolean;
-  dealBadge?: string;
-  deliveryInfo?: string;
-  couponCode?: string;
-  couponText?: string;
-}
+import { initializeMarketplaceInput, marketplaceToPayload, type MarketplaceInput } from '@/lib/admin-product-marketplaces';
 
 export interface ProductFormData {
   _id?: string;
@@ -78,16 +64,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
     initialData
       ? {
           ...initialData,
-          marketplaces: (initialData.marketplaces || []).map((m) => ({
-            ...m,
-            originalPrice: m.originalPrice ?? '',
-            affiliateUrl: m.affiliateUrl ?? '',
-            isAffiliate: Boolean(m.isAffiliate),
-            isActive: m.isActive !== false,
-            inStock: Boolean(m.inStock),
-            couponCode: m.couponCode ?? '',
-            couponText: m.couponText ?? '',
-          })),
+          marketplaces: (initialData.marketplaces || []).map(initializeMarketplaceInput),
         }
       : {
           name: '',
@@ -100,7 +77,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
           price: '',
           originalPrice: '',
           discountPercent: '',
-          rating: 4.5,
+          rating: 0,
           reviewCount: 0,
           pros: [],
           cons: [],
@@ -300,24 +277,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
         price: Number(formData.price),
         originalPrice: Number(formData.originalPrice) || Number(formData.price),
         discountPercent: Number(formData.discountPercent) || 0,
-        rating: Number(formData.rating) || 4.5,
+        rating: Number(formData.rating) || 0,
         reviewCount: Number(formData.reviewCount) || 0,
         image: parsedImages[0] || formData.image || '',
         images: parsedImages.length > 0 ? parsedImages : [formData.image].filter(Boolean),
         pros: parsedPros,
         cons: parsedCons,
-        marketplaces: formData.marketplaces.map((m) => ({
-          ...m,
-          price: m.price ? Number(m.price) : null,
-          originalPrice: m.originalPrice ? Number(m.originalPrice) : undefined,
-          url: m.url || '#',
-          affiliateUrl: m.affiliateUrl || '',
-          isAffiliate: Boolean(m.isAffiliate),
-          isActive: m.isActive !== false,
-          inStock: Boolean(m.inStock),
-          couponCode: m.couponCode || '',
-          couponText: m.couponText || '',
-        })),
+        marketplaces: formData.marketplaces.map(marketplaceToPayload),
       };
 
       const url = isEdit ? `/api/products/${formData._id}` : '/api/products';
@@ -346,6 +312,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
 
   return (
     <form onSubmit={handleSubmit} className="max-w-5xl space-y-8 pb-16">
+      <aside className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <strong>Amazon compliance review required.</strong> Amazon prices, discounts, ratings and unverified images are hidden publicly. Stored values remain editable. Do not upload Amazon logos, scraped content or unlicensed images. Use original editorial text and retain image rights/source evidence. A manual update date is not authorized price verification. Confirm affiliate URLs and account status in Associates Central. Amazon price tracking and alerts are not supported.
+      </aside>
       <div className="flex items-center justify-between">
         <Link
           href="/admin/products"

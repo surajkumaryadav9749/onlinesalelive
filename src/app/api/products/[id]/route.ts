@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Product } from '@/models/Product';
@@ -6,6 +7,7 @@ import { Deal } from '@/models/Deal';
 import { Review } from '@/models/Review';
 import { checkAdminAuth, errorResponse, successResponse, isValidId } from '@/lib/api-helpers';
 import { revalidateCatalog } from '@/lib/revalidate';
+import { preserveMarketplaceFields } from '@/lib/admin-product-marketplaces';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -21,7 +23,8 @@ export async function GET(req: NextRequest, { params }: Params) {
     const product = await Product.findOne(query).populate('category', 'name slug icon').lean();
 
     if (!product) return errorResponse('Product not found', 404);
-    return successResponse(product);
+    const { session } = await checkAdminAuth();
+    return successResponse(session ? product : publicCatalog(product));
   } catch (err) {
     console.error('Error fetching product:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch product', 500);
@@ -38,6 +41,13 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
     const { id } = await params;
     const body = await req.json();
+    if (body.marketplaces !== undefined && (
+      !Array.isArray(body.marketplaces) ||
+      body.marketplaces.some((offer: unknown) => !offer || typeof offer !== 'object' ||
+        !('name' in offer) || typeof offer.name !== 'string')
+    )) {
+      return errorResponse('marketplaces must be an array of named marketplace offers');
+    }
 
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const existing = await Product.findOne(query);
@@ -88,7 +98,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.pros !== undefined) existing.pros = Array.isArray(body.pros) ? body.pros : [];
     if (body.cons !== undefined) existing.cons = Array.isArray(body.cons) ? body.cons : [];
     if (body.specifications !== undefined) existing.specifications = body.specifications;
-    if (body.marketplaces !== undefined) existing.marketplaces = Array.isArray(body.marketplaces) ? body.marketplaces : [];
+    if (body.marketplaces !== undefined) {
+      existing.marketplaces = preserveMarketplaceFields(existing.toObject().marketplaces, body.marketplaces);
+    }
     if (body.dealType !== undefined) existing.dealType = body.dealType;
     if (body.isFeatured !== undefined) existing.isFeatured = Boolean(body.isFeatured);
     if (body.isTrending !== undefined) existing.isTrending = Boolean(body.isTrending);

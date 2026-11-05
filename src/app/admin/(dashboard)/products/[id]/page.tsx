@@ -1,7 +1,8 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { connectToDatabase } from '@/lib/db';
-import { Product, IProduct, IMarketplaceOffer } from '@/models/Product';
+import { Product, IProduct } from '@/models/Product';
+import { marketplaceToInput } from '@/lib/admin-product-marketplaces';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { ProductForm, ProductFormData } from '@/components/admin/ProductForm';
 import { isValidId } from '@/lib/api-helpers';
@@ -39,15 +40,7 @@ export default async function EditProductPage({ params }: EditProductProps) {
     cons: product.cons || [],
     specifications: product.specifications || {},
     marketplaces: Array.isArray(product.marketplaces)
-      ? product.marketplaces.map((m: IMarketplaceOffer) => ({
-          name: m.name,
-          price: m.price ?? '',
-          originalPrice: m.originalPrice ?? '',
-          url: m.url || '',
-          inStock: m.inStock !== false,
-          dealBadge: m.dealBadge || '',
-          deliveryInfo: m.deliveryInfo || '',
-        }))
+      ? product.marketplaces.map(marketplaceToInput)
       : [],
     dealType: product.dealType || "Today's Deal",
     dealStatus: product.dealStatus || 'active',

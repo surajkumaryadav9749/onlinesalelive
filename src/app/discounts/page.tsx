@@ -6,19 +6,19 @@ import { Percent } from 'lucide-react';
 import type { Metadata } from 'next';
 import { buildCanonicalUrl } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Discount Brackets & Clearance Deals — Up to 70%+ Off | OnlineSaleLive',
   description:
-    'Explore verified discounts categorized by tier (10%, 20%, 30%, 50%, and 70%+ off) across Amazon, Flipkart, Myntra, and AJIO.',
+    'Browse store discounts categorized by tier (10%, 20%, 30%, 50%, and 70%+ off) across Flipkart, Myntra, AJIO, and partner stores.',
   alternates: {
     canonical: buildCanonicalUrl('/discounts'),
   },
   openGraph: {
     title: 'Discount Brackets & Clearance Deals — Up to 70%+ Off | OnlineSaleLive',
     description:
-      'Explore verified discounts categorized by tier (10%, 20%, 30%, 50%, and 70%+ off) across Amazon, Flipkart, Myntra, and AJIO.',
+      'Browse store discounts categorized by tier (10%, 20%, 30%, 50%, and 70%+ off) across Flipkart, Myntra, AJIO, and partner stores.',
     url: buildCanonicalUrl('/discounts'),
     siteName: 'OnlineSaleLive',
     locale: 'en_IN',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Discount Brackets & Clearance Deals — Up to 70%+ Off | OnlineSaleLive',
     description:
-      'Explore verified discounts categorized by tier (10%, 20%, 30%, 50%, and 70%+ off) across Amazon, Flipkart, Myntra, and AJIO.',
+      'Browse store discounts categorized by tier (10%, 20%, 30%, 50%, and 70%+ off) across Flipkart, Myntra, AJIO, and partner stores.',
   },
 };
 

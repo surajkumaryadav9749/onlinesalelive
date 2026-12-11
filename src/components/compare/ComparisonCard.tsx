@@ -46,7 +46,7 @@ export const ComparisonCard: React.FC<ComparisonCardProps> = ({ comparison }) =>
 
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
-          <Link href={`/compare/${comparison.slug}`} className="block group-hover:text-orange-600">
+          <Link href={`/compare/${comparison.slug}`} prefetch={false} className="block group-hover:text-orange-600">
             <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-2">
               {comparison.title}
             </h3>
@@ -81,6 +81,7 @@ export const ComparisonCard: React.FC<ComparisonCardProps> = ({ comparison }) =>
           </span>
           <Link
             href={`/compare/${comparison.slug}`}
+            prefetch={false}
             className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 group-hover:text-orange-700"
           >
             <span>View Comparison</span>

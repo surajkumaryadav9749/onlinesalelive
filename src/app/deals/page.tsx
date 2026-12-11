@@ -5,19 +5,19 @@ import { DealsPageClient } from './DealsPageClient';
 
 import { buildCanonicalUrl } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'All Deals & Special Offers across Top Indian Stores | OnlineSaleLive',
   description:
-    'Discover lightning offers, price drops, and clearance sales across Amazon, Flipkart, Myntra, AJIO and Meesho with real-time verified discounts.',
+    'Discover lightning offers, price drops, and clearance sales across Amazon, Flipkart, Myntra, AJIO and Meesho with current terms available at each retailer.',
   alternates: {
     canonical: buildCanonicalUrl('/deals'),
   },
   openGraph: {
     title: 'All Deals & Special Offers across Top Indian Stores | OnlineSaleLive',
     description:
-      'Discover lightning offers, price drops, and clearance sales across Amazon, Flipkart, Myntra, AJIO and Meesho with real-time verified discounts.',
+      'Discover lightning offers, price drops, and clearance sales across Amazon, Flipkart, Myntra, AJIO and Meesho with current terms available at each retailer.',
     url: buildCanonicalUrl('/deals'),
     siteName: 'OnlineSaleLive',
     locale: 'en_IN',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'All Deals & Special Offers across Top Indian Stores | OnlineSaleLive',
     description:
-      'Discover lightning offers, price drops, and clearance sales across Amazon, Flipkart, Myntra, AJIO and Meesho with real-time verified discounts.',
+      'Discover lightning offers, price drops, and clearance sales across Amazon, Flipkart, Myntra, AJIO and Meesho with current terms available at each retailer.',
   },
 };
 

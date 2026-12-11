@@ -4,7 +4,7 @@ import { Product, IProduct, IMarketplaceOffer } from '@/models/Product';
 import { Category, ICategory } from '@/models/Category';
 import { DealType } from '@/types';
 import { isAllowedMarketplaceUrl, SUPPORTED_MARKETPLACES } from '@/lib/marketplaces';
-import { revalidateCatalog } from '@/lib/revalidate';
+import { revalidateCatalogBatch } from '@/lib/revalidate';
 
 export const MAX_CSV_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 export const MAX_IMPORT_ROWS = 500;
@@ -243,7 +243,7 @@ export const EXAMPLE_CSV_ROW: Record<CsvColumnName, string> = {
   price: '599',
   originalPrice: '2499',
   discountPercent: '76',
-  rating: '4.0',
+  rating: '',
   reviewCount: '1963',
   dealType: 'Price Drop',
   dealStatus: 'active',
@@ -428,7 +428,7 @@ export async function validateCsvRows(
     }
 
     // --- Rating ---
-    let ratingNum = 4.0;
+    let ratingNum = 0;
     const rawRating = row.rating !== undefined ? String(row.rating).trim() : '';
     if (rawRating !== '') {
       ratingNum = Number(rawRating);
@@ -747,7 +747,7 @@ export async function validateCsvRows(
       category: raw.category || '(Empty)',
       price: raw.price || '0',
       originalPrice: raw.originalPrice || raw.price || '0',
-      rating: raw.rating || '4.0',
+      rating: raw.rating || '0',
       marketplace: raw.marketplace || (raw.asin ? 'Amazon' : 'None'),
       asin: raw.asin || '-',
       affiliateStatus,
@@ -783,8 +783,11 @@ export async function executeCsvImport(
   let failedCount = 0;
   const executionErrors: RowError[] = [];
 
-  const touchedSlugs: string[] = [];
-  const touchedCategorySlugs: string[] = [];
+  const touchedSlugs = new Set<string>();
+  const touchedCategorySlugs = new Set<string>();
+  const touchedPrices: number[] = [];
+  let categoryIndexChanged = false;
+  let sitemapChanged = false;
 
   for (const row of validatedRows) {
     if (row.status === 'duplicate') {
@@ -815,6 +818,10 @@ export async function executeCsvImport(
           });
           continue;
         }
+
+        const prevCategorySlug = existing.categorySlug;
+        const prevPrice = existing.price;
+        const prevIsActive = existing.isActive;
 
         existing.name = p.name;
         if (p.description) existing.description = p.description;
@@ -888,8 +895,17 @@ export async function executeCsvImport(
 
         await existing.save();
         updatedCount++;
-        touchedSlugs.push(existing.slug);
-        touchedCategorySlugs.push(existing.categorySlug);
+        touchedSlugs.add(existing.slug);
+        if (prevCategorySlug) touchedCategorySlugs.add(prevCategorySlug);
+        if (existing.categorySlug) touchedCategorySlugs.add(existing.categorySlug);
+        if (Number.isFinite(prevPrice)) touchedPrices.push(prevPrice);
+        if (Number.isFinite(existing.price)) touchedPrices.push(existing.price);
+        if (prevCategorySlug !== existing.categorySlug || prevIsActive !== existing.isActive) {
+          categoryIndexChanged = true;
+        }
+        if (prevIsActive !== existing.isActive) {
+          sitemapChanged = true;
+        }
       } else {
         // CREATE NEW PRODUCT
         const created = await Product.create({
@@ -919,8 +935,11 @@ export async function executeCsvImport(
         });
 
         createdCount++;
-        touchedSlugs.push(created.slug);
-        touchedCategorySlugs.push(created.categorySlug);
+        touchedSlugs.add(created.slug);
+        if (created.categorySlug) touchedCategorySlugs.add(created.categorySlug);
+        if (Number.isFinite(created.price)) touchedPrices.push(created.price);
+        categoryIndexChanged = true;
+        sitemapChanged = true;
       }
     } catch (err: unknown) {
       failedCount++;
@@ -929,16 +948,19 @@ export async function executeCsvImport(
     }
   }
 
-  // Revalidate catalog for all touched slugs
-  try {
-    for (let i = 0; i < Math.min(touchedSlugs.length, 5); i++) {
-      revalidateCatalog(touchedSlugs[i], touchedCategorySlugs[i]);
+  // Batch cache invalidation: execute once after all successful mutations
+  if (createdCount > 0 || updatedCount > 0) {
+    try {
+      revalidateCatalogBatch({
+        productSlugs: Array.from(touchedSlugs),
+        categorySlugs: Array.from(touchedCategorySlugs),
+        prices: touchedPrices,
+        includeCategoriesIndex: categoryIndexChanged,
+        includeSitemap: sitemapChanged,
+      });
+    } catch (err) {
+      console.warn('[CSV Import] Catalog revalidation warning:', err);
     }
-    if (touchedSlugs.length === 0) {
-      revalidateCatalog();
-    }
-  } catch (err) {
-    console.warn('[CSV Import] Catalog revalidation warning:', err);
   }
 
   return {
@@ -1018,7 +1040,7 @@ export async function exportProductsToCsv(): Promise<string> {
       price: String(prod.price ?? 0),
       originalPrice: String(prod.originalPrice ?? prod.price ?? 0),
       discountPercent: String(prod.discountPercent ?? 0),
-      rating: String(prod.rating ?? 4.0),
+      rating: String(prod.rating ?? 0),
       reviewCount: String(prod.reviewCount ?? 0),
       dealType: prod.dealType || "Today's Deal",
       dealStatus: prod.dealStatus || 'active',

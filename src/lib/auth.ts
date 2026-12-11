@@ -3,9 +3,21 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
 const AUTH_COOKIE_NAME = 'onlinesalelive_admin_token';
-const AUTH_SECRET =
-  process.env.AUTH_SECRET || 'onlinesalelive_super_secure_jwt_secret_key_32chars_min';
-const secretKey = new TextEncoder().encode(AUTH_SECRET);
+
+function getJwtSecretKey(): Uint8Array | null {
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (!secret) {
+    return null;
+  }
+  return new TextEncoder().encode(secret);
+}
+
+/**
+ * Returns whether AUTH_SECRET is configured for JWT signing/verification.
+ */
+export function isAuthConfigured(): boolean {
+  return getJwtSecretKey() !== null;
+}
 
 export interface AdminSessionPayload {
   id: string;
@@ -33,6 +45,10 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
  * Sign JWT token for authenticated admin
  */
 export async function signAdminToken(admin: AdminSessionPayload): Promise<string> {
+  const secretKey = getJwtSecretKey();
+  if (!secretKey) {
+    throw new Error('Authentication service misconfigured: AUTH_SECRET is missing');
+  }
   return new SignJWT({
     id: admin.id,
     email: admin.email,
@@ -49,6 +65,11 @@ export async function signAdminToken(admin: AdminSessionPayload): Promise<string
  * Verify JWT token string and return session payload
  */
 export async function verifyAdminToken(token: string): Promise<AdminSessionPayload | null> {
+  const secretKey = getJwtSecretKey();
+  if (!secretKey) {
+    console.error('[Auth] AUTH_SECRET is not configured; refusing token verification.');
+    return null;
+  }
   try {
     const { payload } = await jwtVerify(token, secretKey);
     if (!payload.id || payload.role !== 'admin') {

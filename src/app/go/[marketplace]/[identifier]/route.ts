@@ -89,7 +89,18 @@ export async function GET(
       }
     }
 
-    // 4. If no valid destination URL found, safely redirect back to product page or catalog
+    // 4. Block disabled affiliate marketplaces (e.g. Amazon temporarily disabled while migrating accounts)
+    if (!config.affiliateEnabled && (config.name === 'Amazon' || isAffiliate)) {
+      const fallbackUrl = productSlug
+        ? new URL(`/product/${productSlug}?unavailable=true`, request.url)
+        : new URL('/products', request.url);
+      return NextResponse.redirect(fallbackUrl, {
+        status: 302,
+        headers: { 'X-Robots-Tag': 'noindex, nofollow' },
+      });
+    }
+
+    // 5. If no valid destination URL found, safely redirect back to product page or catalog
     if (!destinationUrl) {
       const fallbackUrl = productSlug
         ? new URL(`/product/${productSlug}?unavailable=true`, request.url)

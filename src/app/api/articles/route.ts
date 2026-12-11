@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Article } from '@/models/Article';
@@ -9,17 +10,18 @@ export async function GET(req: NextRequest) {
     const conn = await connectToDatabase();
     if (!conn) return errorResponse('Database connection failed', 503);
 
+    const { session } = await checkAdminAuth();
     const { searchParams } = new URL(req.url);
     const category = searchParams.get('category');
     const all = searchParams.get('all') === 'true';
 
-    const filter: Record<string, unknown> = all ? {} : { isPublished: true };
+    const filter: Record<string, unknown> = all && session ? {} : { isPublished: true };
     if (category) {
       filter.category = category;
     }
 
     const articles = await Article.find(filter).sort({ publishedAt: -1 }).lean();
-    return successResponse(articles);
+    return successResponse(session ? articles : publicCatalog(articles));
   } catch (err) {
     console.error('Error fetching articles:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch articles', 500);

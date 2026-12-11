@@ -17,7 +17,7 @@ export const MARKETPLACE_CONFIGS: Record<MarketplaceName, MarketplaceConfig> = {
     slug: 'amazon',
     displayName: 'Amazon India',
     isEnabled: true,
-    affiliateEnabled: true,
+    affiliateEnabled: false,
     trackingEnabled: true,
     baseUrl: 'https://www.amazon.in',
     allowedDomains: [

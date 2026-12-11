@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Comparison } from '@/models/Comparison';
@@ -18,7 +19,8 @@ export async function GET(req: NextRequest, { params }: Params) {
     const comparison = await Comparison.findOne(query).populate('products').lean();
 
     if (!comparison) return errorResponse('Comparison not found', 404);
-    return successResponse(comparison);
+    const { session } = await checkAdminAuth();
+    return successResponse(session ? comparison : publicCatalog(comparison));
   } catch (err) {
     console.error('Error fetching comparison:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch comparison', 500);
@@ -39,6 +41,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const existing = await Comparison.findOne(query);
     if (!existing) return errorResponse('Comparison not found', 404);
+
+    const prevSlug = existing.slug;
+    const prevPublished = existing.isPublished;
 
     if (body.slug && body.slug !== existing.slug) {
       const normalizedSlug = String(body.slug).trim().toLowerCase();
@@ -63,7 +68,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.seoDescription !== undefined) existing.seoDescription = body.seoDescription;
 
     await existing.save();
-    revalidateContent('comparison', existing.slug);
+    revalidateContent('comparison', [prevSlug, existing.slug], prevSlug !== existing.slug || prevPublished !== existing.isPublished);
     return successResponse(existing);
   } catch (err) {
     console.error('Error updating comparison:', err instanceof Error ? err.message : err);

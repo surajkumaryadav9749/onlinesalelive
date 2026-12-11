@@ -173,7 +173,7 @@ const ProductSchema = new Schema<IProduct>(
     },
     rating: {
       type: Number,
-      default: 4.0,
+      default: 0,
       min: 0,
       max: 5,
     },

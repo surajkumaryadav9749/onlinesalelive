@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 
 import { buildCanonicalUrl } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: 'Compare Products Side-by-Side | Specifications, Ratings & Best Deals',
@@ -73,7 +73,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
             Compare Products & Find the Superior Value
           </h1>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Examine head-to-head specifications, key strengths, potential watch-outs, and live prices across Indian online stores.
+            Examine head-to-head specifications, key strengths, potential watch-outs, and store availability across Indian online retailers.
           </p>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
               Curated Head-to-Head Comparisons
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Thorough side-by-side spec sheets and buyer evaluations written by our editorial testing desk.
+              Thorough side-by-side spec sheets and buyer evaluations written by our editorial research desk.
             </p>
           </div>
 

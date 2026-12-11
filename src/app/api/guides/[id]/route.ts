@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Guide } from '@/models/Guide';
@@ -18,7 +19,8 @@ export async function GET(req: NextRequest, { params }: Params) {
     const guide = await Guide.findOne(query).lean();
 
     if (!guide) return errorResponse('Guide not found', 404);
-    return successResponse(guide);
+    const { session } = await checkAdminAuth();
+    return successResponse(session ? guide : publicCatalog(guide));
   } catch (err) {
     console.error('Error fetching guide:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch guide', 500);
@@ -39,6 +41,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const existing = await Guide.findOne(query);
     if (!existing) return errorResponse('Guide not found', 404);
+
+    const prevSlug = existing.slug;
+    const prevPublished = existing.isPublished;
 
     if (body.slug && body.slug !== existing.slug) {
       const normalizedSlug = String(body.slug).trim().toLowerCase();
@@ -71,7 +76,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.seoDescription !== undefined) existing.seoDescription = body.seoDescription;
 
     await existing.save();
-    revalidateContent('guide', existing.slug);
+    revalidateContent('guide', [prevSlug, existing.slug], prevSlug !== existing.slug || prevPublished !== existing.isPublished);
     return successResponse(existing);
   } catch (err) {
     console.error('Error updating guide:', err instanceof Error ? err.message : err);

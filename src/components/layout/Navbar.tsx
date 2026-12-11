@@ -79,7 +79,7 @@ export const Navbar: React.FC = () => {
           </span>
           <span className="mx-auto sm:mx-0 flex items-center gap-1.5">
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Verified live discounts from Amazon, Flipkart, Myntra, AJIO & Meesho
+            Independent shopping guides and marketplace links
           </span>
           <div className="hidden md:flex items-center gap-3 text-slate-300">
             <Link href="/products-under-500" className="hover:text-white transition-colors">Under ₹500</Link>

@@ -6,10 +6,10 @@ export const size = { width: 32, height: 32 };
 export const contentType = 'image/png';
 
 export default function Icon() {
-  const filePath = path.join(process.cwd(), 'public', 'images', 'onlinesalelive-logo.png');
+  const filePath = path.join(process.cwd(), 'public', 'images', 'onlinesalelive-logo.svg');
   const buffer = fs.readFileSync(filePath);
   const base64 = buffer.toString('base64');
-  const src = `data:image/png;base64,${base64}`;
+  const src = `data:image/svg+xml;base64,${base64}`;
 
   return new ImageResponse(
     (

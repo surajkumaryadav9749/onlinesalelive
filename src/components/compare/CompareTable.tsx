@@ -1,4 +1,6 @@
 'use client';
+import { formatCatalogPrice } from '@/lib/amazon-compliance';
+
 
 import React, { useState } from 'react';
 import Image from 'next/image';
@@ -46,7 +48,7 @@ export const CompareTable: React.FC<CompareTableProps> = ({
           >
             {allProducts.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} (₹{p.price.toLocaleString('en-IN')})
+                {p.name} ({formatCatalogPrice(p.price)})
               </option>
             ))}
           </select>
@@ -65,7 +67,7 @@ export const CompareTable: React.FC<CompareTableProps> = ({
           >
             {allProducts.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} (₹{p.price.toLocaleString('en-IN')})
+                {p.name} ({formatCatalogPrice(p.price)})
               </option>
             ))}
           </select>
@@ -100,7 +102,7 @@ export const CompareTable: React.FC<CompareTableProps> = ({
               {productA.name}
             </h4>
             <div className="mt-2 text-lg font-black text-slate-900">
-              ₹{productA.price.toLocaleString('en-IN')}
+              {formatCatalogPrice(productA.price)}
             </div>
             <div className="mt-1 flex justify-center">
               <RatingStars rating={productA.rating} reviewCount={productA.reviewCount} size="sm" />
@@ -131,7 +133,7 @@ export const CompareTable: React.FC<CompareTableProps> = ({
               {productB.name}
             </h4>
             <div className="mt-2 text-lg font-black text-slate-900">
-              ₹{productB.price.toLocaleString('en-IN')}
+              {formatCatalogPrice(productB.price)}
             </div>
             <div className="mt-1 flex justify-center">
               <RatingStars rating={productB.rating} reviewCount={productB.reviewCount} size="sm" />
@@ -150,12 +152,12 @@ export const CompareTable: React.FC<CompareTableProps> = ({
         <div className="grid grid-cols-3 border-b border-slate-100 py-3 px-4 sm:px-6 items-center text-xs sm:text-sm">
           <div className="font-semibold text-slate-700">Price & Discount</div>
           <div className="border-l border-slate-100 px-3 text-slate-800">
-            <span className="font-bold text-slate-900">₹{productA.price.toLocaleString('en-IN')}</span>{' '}
-            <span className="text-emerald-600 font-semibold">({productA.discountPercent}% OFF)</span>
+            <span className="font-bold text-slate-900">{formatCatalogPrice(productA.price)}</span>{' '}
+            <span className="text-emerald-600 font-semibold">{productA.discountPercent > 0 ? `(${productA.discountPercent}% OFF)` : ''}</span>
           </div>
           <div className="border-l border-slate-100 px-3 text-slate-800">
-            <span className="font-bold text-slate-900">₹{productB.price.toLocaleString('en-IN')}</span>{' '}
-            <span className="text-emerald-600 font-semibold">({productB.discountPercent}% OFF)</span>
+            <span className="font-bold text-slate-900">{formatCatalogPrice(productB.price)}</span>{' '}
+            <span className="text-emerald-600 font-semibold">{productB.discountPercent > 0 ? `(${productB.discountPercent}% OFF)` : ''}</span>
           </div>
         </div>
 

@@ -29,7 +29,7 @@ import {
   serializeJsonLd,
 } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 interface ProductPageProps {
@@ -123,11 +123,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <div className="grid grid-cols-2 gap-2 pt-2 text-xs text-slate-500">
             <div className="flex items-center gap-1.5 p-2 bg-slate-50 rounded-lg">
               <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
-              <span>Verified Retail Partners</span>
+              <span>Independent Store Links</span>
             </div>
             <div className="flex items-center gap-1.5 p-2 bg-slate-50 rounded-lg">
               <Clock size={16} className="text-orange-600 shrink-0" />
-              <span>Real-Time Price Sync</span>
+              <span>Check current price at store</span>
             </div>
           </div>
         </div>
@@ -157,7 +157,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <div className="mt-3 flex items-center gap-4">
               <RatingStars rating={product.rating} reviewCount={product.reviewCount} size="md" />
               <span className="text-slate-300">|</span>
-              <span className="text-xs text-slate-500">Verified Deal Score</span>
+              <span className="text-xs text-slate-500">Editorial product information</span>
             </div>
           </div>
 

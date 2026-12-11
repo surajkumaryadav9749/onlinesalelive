@@ -108,7 +108,7 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
             India&apos;s Smart Shopping & Live Deals Engine
           </p>
           <p className="text-xs text-slate-500">
-            Compare verified discounts across Amazon, Flipkart, Myntra, AJIO & Meesho
+            Explore curated deals and product comparisons across Indian online retailers
           </p>
         </div>
       </div>

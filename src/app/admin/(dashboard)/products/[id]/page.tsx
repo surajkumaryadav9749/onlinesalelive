@@ -34,7 +34,7 @@ export default async function EditProductPage({ params }: EditProductProps) {
     price: product.price,
     originalPrice: product.originalPrice,
     discountPercent: product.discountPercent,
-    rating: product.rating || 4.5,
+    rating: product.rating ?? 0,
     reviewCount: product.reviewCount || 0,
     pros: product.pros || [],
     cons: product.cons || [],

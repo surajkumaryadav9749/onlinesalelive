@@ -57,7 +57,7 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({ initialData, isEdit }) =
       productName: '',
       productSlug: '',
       image: '',
-      rating: 4.5,
+      rating: 0,
       verdict: '',
       pros: [],
       cons: [],
@@ -147,7 +147,7 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({ initialData, isEdit }) =
     try {
       const payload = {
         ...formData,
-        rating: Number(formData.rating) || 4.5,
+        rating: Number(formData.rating) || 0,
         price: Number(formData.price) || 0,
         originalPrice: Number(formData.originalPrice) || Number(formData.price) || 0,
         discountPercent: Number(formData.discountPercent) || 0,
@@ -187,6 +187,9 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({ initialData, isEdit }) =
 
   return (
     <form onSubmit={handleSubmit} className="max-w-4xl space-y-8 pb-16">
+      <aside className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <strong>Amazon compliance review required.</strong> Amazon prices, discounts, ratings and unverified images are hidden publicly. Stored values remain editable. Do not upload Amazon logos, scraped content or unlicensed images. Use original editorial text and retain image rights/source evidence. A manual update date is not authorized price verification. Confirm affiliate URLs and account status in Associates Central. Amazon price tracking and alerts are not supported.
+      </aside>
       <div className="flex items-center justify-between">
         <Link
           href="/admin/reviews"
@@ -322,7 +325,7 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({ initialData, isEdit }) =
             rows={3}
             value={formData.excerpt}
             onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-            placeholder="Quick 2-3 sentence overview of this hands-on test..."
+            placeholder="Quick 2-3 sentence editorial overview..."
             className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 text-sm"
           />
         </div>

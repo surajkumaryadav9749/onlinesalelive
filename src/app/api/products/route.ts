@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Product } from '@/models/Product';
@@ -10,6 +11,7 @@ export async function GET(req: NextRequest) {
     const conn = await connectToDatabase();
     if (!conn) return errorResponse('Database connection failed', 503);
 
+    const { session } = await checkAdminAuth();
     const { searchParams } = new URL(req.url);
     const search = searchParams.get('search');
     const category = searchParams.get('category');
@@ -23,7 +25,7 @@ export async function GET(req: NextRequest) {
     const all = searchParams.get('all') === 'true';
     const limit = Number(searchParams.get('limit')) || 100;
 
-    const filter: Record<string, unknown> = all ? {} : { isActive: true };
+    const filter: Record<string, unknown> = all && session ? {} : { isActive: true };
 
     if (search) {
       filter.$or = [
@@ -64,6 +66,10 @@ export async function GET(req: NextRequest) {
       filter.discountPercent = { $gte: Number(minDiscount) };
     }
 
+    if (!session && (filter.price || filter.discountPercent)) {
+      filter['marketplaces.name'] = { $ne: 'Amazon' };
+    }
+
     if (featured === 'true') {
       filter.isFeatured = true;
     }
@@ -74,7 +80,7 @@ export async function GET(req: NextRequest) {
       .limit(limit)
       .lean();
 
-    return successResponse(products);
+    return successResponse(session ? products : publicCatalog(products));
   } catch (err) {
     console.error('Error fetching products:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch products', 500);
@@ -159,7 +165,7 @@ export async function POST(req: NextRequest) {
       price: numPrice,
       originalPrice: numOriginal,
       discountPercent: calculatedDiscount,
-      rating: rating ? Number(rating) : 4.0,
+      rating: rating ? Number(rating) : 0,
       reviewCount: reviewCount ? Number(reviewCount) : 0,
       pros: Array.isArray(pros) ? pros : [],
       cons: Array.isArray(cons) ? cons : [],
@@ -172,7 +178,9 @@ export async function POST(req: NextRequest) {
       isActive: isActive !== undefined ? Boolean(isActive) : true,
     });
 
-    revalidateCatalog(product.slug, product.categorySlug);
+    revalidateCatalog(product.slug, product.categorySlug, {
+      prices: [product.price],
+    });
     return successResponse(product, 201);
   } catch (err) {
     console.error('Error creating product:', err instanceof Error ? err.message : err);

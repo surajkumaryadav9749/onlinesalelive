@@ -1,3 +1,4 @@
+import { formatCatalogPrice } from '@/lib/amazon-compliance';
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -29,8 +30,9 @@ import {
   serializeJsonLd,
 } from '@/lib/seo';
 import { Product } from '@/types';
+import { isAllowedMarketplaceUrl, MARKETPLACE_CONFIGS } from '@/lib/marketplaces';
 
-export const revalidate = 60;
+export const revalidate = 21600;
 export const dynamicParams = true;
 
 interface ComparisonPageProps {
@@ -140,9 +142,14 @@ export default async function ComparisonDetailPage({ params }: ComparisonPagePro
             } gap-6`}
           >
             {products.map((p, idx) => {
-              const bestOffer = p.marketplaces?.find((m) => m.inStock && m.isActive !== false) || p.marketplaces?.[0];
+              const bestOffer = (p.marketplaces || []).find((m) => {
+                if (m.isActive === false) return false;
+                if (m.name === 'Amazon' && !MARKETPLACE_CONFIGS.Amazon.affiliateEnabled) return false;
+                const dest = m.isAffiliate && m.affiliateUrl ? m.affiliateUrl : m.url;
+                return (m.name === 'Amazon' || m.inStock) && isAllowedMarketplaceUrl(m.name, dest);
+              });
               const redirectSlug = p.slug;
-              const marketplaceSlug = (bestOffer?.name || 'Amazon').toLowerCase();
+              const marketplaceSlug = (bestOffer?.name || '').toLowerCase();
 
               return (
                 <div
@@ -177,7 +184,7 @@ export default async function ComparisonDetailPage({ params }: ComparisonPagePro
 
                     <div className="flex items-baseline gap-2 mb-4">
                       <span className="text-2xl font-black text-slate-900">
-                        ₹{p.price.toLocaleString('en-IN')}
+                        {formatCatalogPrice(p.price)}
                       </span>
                       {p.originalPrice > p.price && (
                         <span className="text-xs text-slate-400 line-through">
@@ -202,7 +209,7 @@ export default async function ComparisonDetailPage({ params }: ComparisonPagePro
                         rel="nofollow noopener sponsored"
                         className="inline-flex items-center gap-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors shadow-xs"
                       >
-                        <span>Buy on {bestOffer.name}</span>
+                        <span>{bestOffer.name === 'Amazon' ? 'Check Price on Amazon' : `Buy on ${bestOffer.name}`}</span>
                         <ExternalLink size={12} />
                       </Link>
                     )}
@@ -327,7 +334,7 @@ export default async function ComparisonDetailPage({ params }: ComparisonPagePro
             {comparison.content}
           </div>
           <div className="pt-2 text-xs text-slate-400 border-t border-slate-800">
-            Note: Conclusions are derived solely from documented product specifications, lab tests, and live marketplace pricing.
+            Note: Conclusions are derived from documented product specifications, editorial research, and store availability.
           </div>
         </section>
       )}

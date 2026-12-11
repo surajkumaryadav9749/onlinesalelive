@@ -216,10 +216,14 @@ export default function AdminProductsPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-1 font-semibold text-slate-700">
-                          <Star size={12} className="text-amber-500 fill-amber-500" />
-                          <span>{prod.rating}</span>
-                        </div>
+                        {prod.rating > 0 ? (
+                          <div className="flex items-center gap-1 font-semibold text-slate-700">
+                            <Star size={12} className="text-amber-500 fill-amber-500" />
+                            <span>{prod.rating}</span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">Unrated</span>
+                        )}
                       </td>
                       <td className="py-3 px-4">
                         <span

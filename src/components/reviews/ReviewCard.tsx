@@ -1,4 +1,6 @@
 'use client';
+import { formatCatalogPrice } from '@/lib/amazon-compliance';
+
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -32,7 +34,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
           }}
         />
         <div className="absolute top-3 right-3 bg-slate-900/90 text-white text-xs font-bold px-2 py-1 rounded-md shadow-xs flex items-center gap-1">
-          <span>{review.rating} / 5.0</span>
+          <span>Editorial overview</span>
         </div>
       </div>
 
@@ -43,7 +45,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
             <span className="text-xs text-slate-400">{review.date}</span>
           </div>
 
-          <Link href={`/reviews/${review.slug}`} className="block group-hover:text-blue-600">
+          <Link href={`/reviews/${review.slug}`} prefetch={false} className="block group-hover:text-blue-600">
             <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-2">
               {review.title}
             </h3>
@@ -73,11 +75,12 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
           <div className="text-xs">
             <span className="text-slate-400">Deal: </span>
             <span className="font-bold text-slate-900">
-              ₹{review.price.toLocaleString('en-IN')}
+              {formatCatalogPrice(review.price)}
             </span>
           </div>
           <Link
             href={`/reviews/${review.slug}`}
+            prefetch={false}
             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 group-hover:text-blue-700"
           >
             <span>Full Review</span>

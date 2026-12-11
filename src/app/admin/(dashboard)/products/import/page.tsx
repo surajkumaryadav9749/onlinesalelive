@@ -236,7 +236,7 @@ export default function BulkImportProductsPage() {
             </div>
             <h3 className="font-bold text-slate-900 text-sm">Download Template</h3>
             <p className="text-xs text-slate-500 mt-1">
-              Start with our pre-configured CSV template containing all 28 supported fields and an example Amazon row.
+              Use original, licensed images and editorial text. Amazon prices, discounts and unverified images are suppressed publicly. Start with our pre-configured CSV template containing all 28 supported fields and an example Amazon row.
             </p>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100">
@@ -598,7 +598,7 @@ export default function BulkImportProductsPage() {
                           ₹{Number(item.originalPrice).toLocaleString('en-IN')}
                         </td>
                         <td className="py-2.5 px-3">
-                          {item.rating}
+                          {Number(item.rating) > 0 ? item.rating : 'Unrated'}
                         </td>
                         <td className="py-2.5 px-3 text-slate-700">
                           {item.marketplace}

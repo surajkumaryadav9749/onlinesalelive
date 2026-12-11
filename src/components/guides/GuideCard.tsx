@@ -46,7 +46,7 @@ export const GuideCard: React.FC<GuideCardProps> = ({ guide }) => {
             <span>Updated {guide.updatedAt}</span>
           </div>
 
-          <Link href={`/guides/${guide.slug}`} className="block group-hover:text-blue-600">
+          <Link href={`/guides/${guide.slug}`} prefetch={false} className="block group-hover:text-blue-600">
             <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-2">
               {guide.title}
             </h3>
@@ -74,6 +74,7 @@ export const GuideCard: React.FC<GuideCardProps> = ({ guide }) => {
           <span className="text-xs text-slate-500 font-medium">By {guide.author}</span>
           <Link
             href={`/guides/${guide.slug}`}
+            prefetch={false}
             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 group-hover:text-blue-700"
           >
             <span>Read Guide</span>

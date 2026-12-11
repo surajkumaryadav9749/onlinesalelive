@@ -59,13 +59,13 @@ export function filterAndSortProducts(
 
   // Price range
   if (filters.minPrice !== undefined) {
-    result = result.filter((p) => p.price >= (filters.minPrice ?? 0));
+    result = result.filter((p) => p.price > 0 && p.price >= (filters.minPrice ?? 0));
   }
   if (filters.maxPrice !== undefined) {
     result = result.filter((p) =>
-      filters.maxPriceExclusive
+      p.price > 0 && (filters.maxPriceExclusive
         ? p.price < (filters.maxPrice ?? Infinity)
-        : p.price <= (filters.maxPrice ?? Infinity)
+        : p.price <= (filters.maxPrice ?? Infinity))
     );
   }
 
@@ -105,8 +105,7 @@ export function filterAndSortProducts(
       (p.marketplaces || []).some(
         (m) =>
           m.name.toLowerCase() === filters.marketplace?.toLowerCase() &&
-          m.price !== null &&
-          m.inStock
+          m.isActive !== false && (m.name === 'Amazon' || (m.price !== null && m.inStock))
       )
     );
   }

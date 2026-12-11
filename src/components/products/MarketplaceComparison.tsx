@@ -2,6 +2,9 @@ import React from 'react';
 import { MarketplaceOffer, MarketplaceName } from '@/types';
 import { ExternalLink, CheckCircle2, AlertCircle, ShoppingBag, Tag } from 'lucide-react';
 import { calculateDiscount } from '@/lib/deal-utils';
+import { publicCatalog } from '@/lib/amazon-compliance';
+import { AffiliateNotice } from '@/components/ui/AffiliateNotice';
+import { isAllowedMarketplaceUrl, MARKETPLACE_CONFIGS } from '@/lib/marketplaces';
 
 interface MarketplaceComparisonProps {
   marketplaces: MarketplaceOffer[];
@@ -41,9 +44,14 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
   productSlug,
 }) => {
   // 1. Only display valid active marketplace offers with a valid numeric price > 0
-  const validOffers = (marketplaces || []).filter((m) => {
+  const validOffers = publicCatalog(marketplaces || []).filter((m) => {
     if (!m) return false;
     if (m.isActive === false) return false;
+    if (m.name === 'Amazon') {
+      if (!MARKETPLACE_CONFIGS.Amazon.affiliateEnabled) return false;
+      const dest = m.isAffiliate && m.affiliateUrl ? m.affiliateUrl : m.url;
+      return isAllowedMarketplaceUrl('Amazon', dest);
+    }
     if (typeof m.price !== 'number' || m.price <= 0) return false;
     return true;
   });
@@ -71,7 +79,7 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
           <span>Marketplace Price Comparison</span>
         </div>
         <p className="text-xs text-slate-500">
-          Marketplace pricing is currently unavailable. Real-time store availability is syncing.
+          Marketplace pricing is currently unavailable. Check the retailer for current terms.
         </p>
       </div>
     );
@@ -79,6 +87,7 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs">
+      <AffiliateNotice />
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-orange-50/40 via-amber-50/20 to-slate-50/50">
         <div>
@@ -87,11 +96,11 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
             <span>Marketplace Price Comparison</span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Compare verified prices across major Indian marketplaces before you buy.
+            Explore store links. Check current prices and availability at each retailer.
           </p>
         </div>
         <span className="text-[11px] bg-emerald-50 text-emerald-800 font-semibold px-2.5 py-1 rounded-full border border-emerald-200 self-start sm:self-auto shrink-0">
-          Verified Stores
+          Store Links
         </span>
       </div>
 
@@ -99,11 +108,8 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
       <div className="divide-y divide-slate-100">
         {sortedOffers.map((offer) => {
           const isLowest = lowestPrice !== null && offer.price === lowestPrice && offer.inStock;
-          const hasDestination = Boolean(
-            (productSlug && (offer.url !== '#' || offer.affiliateUrl)) ||
-              (offer.affiliateUrl && offer.affiliateUrl !== '#') ||
-              (offer.url && offer.url !== '#')
-          );
+          const destination = offer.isAffiliate && offer.affiliateUrl ? offer.affiliateUrl : offer.url;
+          const hasDestination = isAllowedMarketplaceUrl(offer.name, destination);
 
           // Route through /go tracking redirect if productSlug available, otherwise direct validated destination
           const targetUrl = productSlug
@@ -141,7 +147,7 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
                   )}
 
                   {/* Stock status indicator */}
-                  {offer.inStock ? (
+                  {offer.name === 'Amazon' ? <span className="text-xs text-slate-500">Check availability on Amazon</span> : offer.inStock ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                       <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
                       In Stock
@@ -193,7 +199,7 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
 
               {/* Right / Bottom: Pricing & Buy Button Action */}
               <div className="flex items-center justify-between sm:justify-end gap-3.5 sm:gap-4 shrink-0 w-full sm:w-auto pt-2.5 sm:pt-0 border-t border-slate-100 sm:border-0">
-                <div className="text-left sm:text-right">
+                {offer.name !== 'Amazon' && <div className="text-left sm:text-right">
                   <div className="flex items-baseline sm:flex-col sm:items-end gap-1.5 sm:gap-0">
                     <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                       ₹{offer.price!.toLocaleString('en-IN')}
@@ -204,17 +210,17 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
                       </span>
                     )}
                   </div>
-                </div>
+                </div>}
 
                 <div className="shrink-0">
-                  {offer.inStock && hasDestination ? (
+                  {(offer.name === 'Amazon' || offer.inStock) && hasDestination ? (
                     <a
                       href={targetUrl}
                       target="_blank"
-                      rel="noopener noreferrer nofollow"
+                      rel="noopener nofollow sponsored"
                       className={`inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all transform hover:-translate-y-0.5 shrink-0 whitespace-nowrap ${buttonClasses}`}
                     >
-                      <span>Buy on {offer.name}</span>
+                      <span>{offer.name === 'Amazon' ? 'Check Price on Amazon' : `Buy on ${offer.name}`}</span>
                       <ExternalLink size={14} className="shrink-0" />
                     </a>
                   ) : (

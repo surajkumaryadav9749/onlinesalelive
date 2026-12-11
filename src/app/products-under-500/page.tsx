@@ -9,7 +9,7 @@ import { PriceRangeView } from '@/components/products/PriceRangeView';
 
 import { createPriceRangeMetadata } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = createPriceRangeMetadata(
   500,
@@ -29,7 +29,7 @@ export default async function ProductsUnder500Page() {
       maxPrice={500}
       title="Best Products Under ₹500"
       subtitle="Super-Value Everyday Essentials, Gadgets & Fashion"
-      introText="Explore verified bargains under ₹500 across top Indian marketplaces. From durable charging cables and wired earphones to comfortable cotton t-shirts, get high utility without stretching your wallet."
+      introText="Explore budget-friendly picks under ₹500 across top Indian marketplaces. From durable charging cables and wired earphones to comfortable cotton t-shirts, get high utility without stretching your wallet."
       initialProducts={products}
       relatedGuides={guides.slice(0, 3)}
       relatedCategories={categories.slice(0, 4)}

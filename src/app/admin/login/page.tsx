@@ -53,7 +53,7 @@ function LoginForm() {
         <div className="flex flex-col items-center justify-center text-center space-y-2">
           <div className="w-16 h-16 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-xl shadow-black/40 mb-2">
             <Image
-              src="/images/onlinesalelive-logo.png"
+              src="/images/onlinesalelive-logo.svg"
               alt="OnlineSaleLive"
               width={64}
               height={64}

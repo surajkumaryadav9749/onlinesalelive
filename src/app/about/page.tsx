@@ -15,14 +15,14 @@ import { buildCanonicalUrl } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'About Us | India’s Deal Discovery & Price Comparison Platform | OnlineSaleLive',
   description:
-    'Learn how OnlineSaleLive empowers Indian shoppers with verified deals, price drop tracking, and honest multi-store comparisons.',
+    'Learn how OnlineSaleLive empowers Indian shoppers with buying guides, editorial recommendations, and marketplace links.',
   alternates: {
     canonical: buildCanonicalUrl('/about'),
   },
   openGraph: {
     title: 'About Us | India’s Deal Discovery & Price Comparison Platform | OnlineSaleLive',
     description:
-      'Learn how OnlineSaleLive empowers Indian shoppers with verified deals, price drop tracking, and honest multi-store comparisons.',
+      'Learn how OnlineSaleLive empowers Indian shoppers with buying guides, editorial recommendations, and marketplace links.',
     url: buildCanonicalUrl('/about'),
     siteName: 'OnlineSaleLive',
     locale: 'en_IN',
@@ -60,7 +60,7 @@ export default function AboutPage() {
           Online shopping in India has exploded, but finding genuine discounts among hundreds of daily sales, confusing bank offers, and dynamic algorithmic pricing has become overwhelming.
         </p>
         <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-          <strong>OnlineSaleLive (onlinesalelive.in)</strong> was built to solve this exact problem. We act as your independent shopping intelligence desk, aggregating top deals, verifying actual price drops against MRP markups, and comparing prices side-by-side across major retailers like <strong>Amazon, Flipkart, Myntra, AJIO, and Meesho</strong>.
+          <strong>OnlineSaleLive (onlinesalelive.in)</strong> was built to solve this exact problem. We act as your independent shopping intelligence desk, curating shopping ideas, explaining product specifications, and providing store links across major retailers like <strong>Amazon, Flipkart, Myntra, AJIO, and Meesho</strong>.
         </p>
       </div>
 
@@ -70,9 +70,9 @@ export default function AboutPage() {
           <div className="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
             <TrendingDown size={24} />
           </div>
-          <h3 className="font-bold text-slate-900 text-lg">Verified Price Drops</h3>
+          <h3 className="font-bold text-slate-900 text-lg">Independent Shopping Research</h3>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            We weed out fake MRP markdowns and highlight authentic price cuts during flash sales and festive clearance events.
+            We explain purchase tradeoffs and practical checks. Amazon prices and stock must be checked on Amazon; we do not track them.
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export default function AboutPage() {
           </div>
           <h3 className="font-bold text-slate-900 text-lg">Cross-Store Comparison</h3>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            No single store has the best price every day. We compare options so you never overpay for tech, footwear, or apparel.
+            No single store has the best price every day. Compare specifications and store terms before choosing tech, footwear, or apparel.
           </p>
         </div>
 
@@ -92,7 +92,7 @@ export default function AboutPage() {
           </div>
           <h3 className="font-bold text-slate-900 text-lg">Unbiased Editorial Advice</h3>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Our buying guides and reviews focus strictly on value-for-money, build durability, and real-world specs testing.
+            Our buying guides and reviews focus strictly on value-for-money, build durability, and specification research.
           </p>
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function AboutPage() {
           Our Editorial Integrity & Transparency
         </h3>
         <p className="text-sm text-slate-600 leading-relaxed">
-          We maintain full editorial independence. Our reviews and curated recommendations are never dictated by retail advertisers. When you click on retailer links and make a purchase, we may earn an affiliate referral fee at no extra cost to you, which helps fund our ongoing research and testing.
+          We maintain full editorial independence. Our reviews and curated recommendations are never dictated by retail advertisers. When you click on retailer links and make a purchase, we may earn an affiliate referral fee at no extra cost to you, which helps fund our ongoing editorial research.
         </p>
         <div className="pt-2">
           <Link

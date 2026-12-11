@@ -9,7 +9,7 @@ import { PriceRangeView } from '@/components/products/PriceRangeView';
 
 import { createPriceRangeMetadata } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = createPriceRangeMetadata(
   5000,

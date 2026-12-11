@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function CategoriesPage() {
   const categories = await getAllCategories();
@@ -50,7 +50,7 @@ export default async function CategoriesPage() {
             Explore All Categories
           </h1>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Browse through Indian shopping categories to discover tailored deals, lowest prices, and curated buyer guides.
+            Browse through Indian shopping categories to discover tailored deals, store comparisons, and curated buyer guides.
           </p>
         </div>
       </div>

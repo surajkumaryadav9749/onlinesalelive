@@ -190,6 +190,9 @@ export const DealForm: React.FC<DealFormProps> = ({ initialData, isEdit }) => {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-4xl space-y-8 pb-16">
+      <aside className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <strong>Amazon compliance review required.</strong> Amazon prices, discounts, ratings and unverified images are hidden publicly. Stored values remain editable. Do not upload Amazon logos, scraped content or unlicensed images. Use original editorial text and retain image rights/source evidence. A manual update date is not authorized price verification. Confirm affiliate URLs and account status in Associates Central. Amazon price tracking and alerts are not supported.
+      </aside>
       <div className="flex items-center justify-between">
         <Link
           href="/admin/deals"
@@ -459,7 +462,7 @@ export const DealForm: React.FC<DealFormProps> = ({ initialData, isEdit }) => {
               onChange={(e) => setFormData({ ...formData, verified: e.target.checked })}
               className="w-4 h-4 text-rose-600 rounded border-slate-300 focus:ring-rose-500"
             />
-            <span className="text-sm font-medium text-slate-700">Verified Deal Badge</span>
+            <span className="text-sm font-medium text-slate-700">Highlight Deal Badge</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer">

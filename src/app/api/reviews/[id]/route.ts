@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Review } from '@/models/Review';
@@ -14,12 +15,31 @@ export async function GET(req: NextRequest, { params }: Params) {
     const conn = await connectToDatabase();
     if (!conn) return errorResponse('Database connection failed', 503);
 
+    const { session } = await checkAdminAuth();
     const { id } = await params;
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const review = await Review.findOne(query).populate('product').lean();
 
-    if (!review) return errorResponse('Review not found', 404);
-    return successResponse(review);
+    if (!review || (!session && review.isPublished === false)) {
+      return errorResponse('Review not found', 404);
+    }
+    if (session) {
+      return successResponse(review);
+    }
+
+    if (!review.product && review.productSlug) {
+      const linked = await Product.findOne(
+        { slug: String(review.productSlug).trim().toLowerCase() },
+        { marketplaces: 1 }
+      ).lean();
+      if (linked) {
+        const sanitized = publicCatalog({ ...review, product: { marketplaces: linked.marketplaces } });
+        delete (sanitized as Record<string, unknown>).product;
+        return successResponse(sanitized);
+      }
+    }
+
+    return successResponse(publicCatalog(review));
   } catch (err) {
     console.error('Error fetching review:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch review', 500);
@@ -40,6 +60,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const existing = await Review.findOne(query);
     if (!existing) return errorResponse('Review not found', 404);
+
+    const prevSlug = existing.slug;
+    const prevPublished = existing.isPublished;
 
     if (body.slug && body.slug !== existing.slug) {
       const normalizedSlug = String(body.slug).trim().toLowerCase();
@@ -84,7 +107,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.seoDescription !== undefined) existing.seoDescription = body.seoDescription;
 
     await existing.save();
-    revalidateContent('review', existing.slug);
+    revalidateContent('review', [prevSlug, existing.slug], prevSlug !== existing.slug || prevPublished !== existing.isPublished);
     return successResponse(existing);
   } catch (err) {
     console.error('Error updating review:', err instanceof Error ? err.message : err);

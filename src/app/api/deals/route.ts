@@ -1,22 +1,24 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Deal } from '@/models/Deal';
 import { Product } from '@/models/Product';
 import { checkAdminAuth, errorResponse, successResponse, isValidId } from '@/lib/api-helpers';
-import { revalidateCatalog } from '@/lib/revalidate';
+import { revalidateDeal } from '@/lib/revalidate';
 
 export async function GET(req: NextRequest) {
   try {
     const conn = await connectToDatabase();
     if (!conn) return errorResponse('Database connection failed', 503);
 
+    const { session } = await checkAdminAuth();
     const { searchParams } = new URL(req.url);
     const dealType = searchParams.get('dealType');
     const marketplace = searchParams.get('marketplace');
     const status = searchParams.get('status');
     const all = searchParams.get('all') === 'true';
 
-    const filter: Record<string, unknown> = all ? {} : { isActive: true };
+    const filter: Record<string, unknown> = all && session ? {} : { isActive: true };
     if (dealType && dealType !== 'all') {
       filter.dealType = dealType;
     }
@@ -28,11 +30,11 @@ export async function GET(req: NextRequest) {
     }
 
     const deals = await Deal.find(filter)
-      .populate('product', 'name slug price originalPrice image discountPercent')
+      .populate('product', 'name slug price originalPrice image discountPercent marketplaces')
       .sort({ createdAt: -1 })
       .lean();
 
-    return successResponse(deals);
+    return successResponse(session ? deals : publicCatalog(deals));
   } catch (err) {
     console.error('Error fetching deals:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch deals', 500);
@@ -121,7 +123,7 @@ export async function POST(req: NextRequest) {
       isActive: isActive !== undefined ? Boolean(isActive) : true,
     });
 
-    revalidateCatalog(deal.productSlug);
+    revalidateDeal(deal.productSlug);
     return successResponse(deal, 201);
   } catch (err) {
     console.error('Error creating deal:', err instanceof Error ? err.message : err);

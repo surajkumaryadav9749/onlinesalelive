@@ -53,6 +53,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const existing = await Product.findOne(query);
     if (!existing) return errorResponse('Product not found', 404);
 
+    const prevSlug = existing.slug;
+    const prevCategorySlug = existing.categorySlug;
+    const prevPrice = existing.price;
+    const prevIsActive = existing.isActive;
+
     if (body.slug && body.slug !== existing.slug) {
       const normalizedSlug = String(body.slug).trim().toLowerCase();
       const duplicate = await Product.findOne({
@@ -108,7 +113,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.isActive !== undefined) existing.isActive = Boolean(body.isActive);
 
     await existing.save();
-    revalidateCatalog(existing.slug, existing.categorySlug);
+    revalidateCatalog([prevSlug, existing.slug], [prevCategorySlug, existing.categorySlug], {
+      prices: [prevPrice, existing.price],
+      includeCategoriesIndex: prevCategorySlug !== existing.categorySlug || prevIsActive !== existing.isActive,
+      includeSitemap: prevSlug !== existing.slug || prevIsActive !== existing.isActive,
+    });
     return successResponse(existing);
   } catch (err) {
     console.error('Error updating product:', err instanceof Error ? err.message : err);
@@ -142,8 +151,9 @@ export async function DELETE(req: NextRequest, { params }: Params) {
 
     const prodSlug = product.slug;
     const catSlug = product.categorySlug;
+    const prodPrice = product.price;
     await Product.deleteOne({ _id: product._id });
-    revalidateCatalog(prodSlug, catSlug);
+    revalidateCatalog(prodSlug, catSlug, { prices: [prodPrice] });
     return successResponse({ message: 'Product deleted successfully', id: product._id });
   } catch (err) {
     console.error('Error deleting product:', err instanceof Error ? err.message : err);

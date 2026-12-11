@@ -1,3 +1,4 @@
+import { AffiliateNotice } from '@/components/ui/AffiliateNotice';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     template: '%s | OnlineSaleLive',
   },
   description:
-    'Discover verified deals, mega festive sales, product comparisons, and lowest prices across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
+    'Discover curated recommendations, mega festive sales, product comparisons, and marketplace links across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
   keywords: [
     'online sale live',
     'deals india',
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'OnlineSaleLive | Best Deals, Sales & Discounts in India',
     description:
-      'Compare prices across Amazon, Flipkart, Myntra, AJIO, and Meesho. Handpicked deals, price drop alerts, and buying guides.',
+      'Compare prices across Amazon, Flipkart, Myntra, AJIO, and Meesho. Handpicked deals, shopping tips, and buying guides.',
     url: getBaseUrl(),
     siteName: 'OnlineSaleLive',
     locale: 'en_IN',
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'OnlineSaleLive | Best Deals, Sales & Discounts in India',
     description:
-      'Compare prices across Amazon, Flipkart, Myntra, AJIO, and Meesho. Handpicked deals, price drop alerts, and buying guides.',
+      'Compare prices across Amazon, Flipkart, Myntra, AJIO, and Meesho. Handpicked deals, shopping tips, and buying guides.',
   },
 };
 
@@ -78,7 +79,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Navbar />
-        <main className="flex-1 w-full">{children}</main>
+        <main className="flex-1 w-full"><div className="max-w-7xl mx-auto px-4 py-3"><AffiliateNotice /></div>{children}</main>
         <Footer />
       </body>
     </html>

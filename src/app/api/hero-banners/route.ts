@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveHeroBanners } from '@/lib/data-service';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 /**
  * Public API to fetch active hero banners (max 5).
@@ -14,7 +14,7 @@ export async function GET() {
       {
         status: 200,
         headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
         },
       }
     );

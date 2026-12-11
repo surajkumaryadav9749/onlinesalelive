@@ -495,7 +495,7 @@ export default function AdminHeroBannersPage() {
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Festive Mega Sale 2026 / Amazon Prime Day"
+                  placeholder="Original editorial banner title (no Amazon logos)"
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
               </div>

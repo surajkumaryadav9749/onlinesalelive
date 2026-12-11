@@ -7,19 +7,19 @@ import { Tag, Sparkles, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { buildCanonicalUrl } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Festive & Clearance Sale Events — Up to 75% Off | OnlineSaleLive',
   description:
-    'Browse verified sale items and clearance discounts across electronics, footwear, grooming, and apparel from Amazon, Flipkart, Myntra, and AJIO.',
+    'Browse curated sale items and seasonal offers across electronics, footwear, grooming, and apparel from Indian online retailers.',
   alternates: {
     canonical: buildCanonicalUrl('/sale'),
   },
   openGraph: {
     title: 'Festive & Clearance Sale Events — Up to 75% Off | OnlineSaleLive',
     description:
-      'Browse verified sale items and clearance discounts across electronics, footwear, grooming, and apparel from Amazon, Flipkart, Myntra, and AJIO.',
+      'Browse curated sale items and seasonal offers across electronics, footwear, grooming, and apparel from Indian online retailers.',
     url: buildCanonicalUrl('/sale'),
     siteName: 'OnlineSaleLive',
     locale: 'en_IN',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Festive & Clearance Sale Events — Up to 75% Off | OnlineSaleLive',
     description:
-      'Browse verified sale items and clearance discounts across electronics, footwear, grooming, and apparel from Amazon, Flipkart, Myntra, and AJIO.',
+      'Browse curated sale items and seasonal offers across electronics, footwear, grooming, and apparel from Indian online retailers.',
   },
 };
 
@@ -62,7 +62,7 @@ export default async function SalePage() {
             Festive & Clearance Sale Events
           </h1>
           <p className="text-rose-100 text-sm sm:text-base leading-relaxed">
-            Browse verified sale items grouped by category. Grab up to 75% savings on top electronics, footwear, grooming, and everyday essentials.
+            Browse curated sale items grouped by category across electronics, footwear, grooming, and everyday essentials.
           </p>
         </div>
       </div>

@@ -7,10 +7,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default async function OpengraphImage() {
-  const filePath = path.join(process.cwd(), 'public', 'images', 'onlinesalelive-logo.png');
+  const filePath = path.join(process.cwd(), 'public', 'images', 'onlinesalelive-logo.svg');
   const buffer = fs.readFileSync(filePath);
   const base64 = buffer.toString('base64');
-  const logoSrc = `data:image/png;base64,${base64}`;
+  const logoSrc = `data:image/svg+xml;base64,${base64}`;
 
   return new ImageResponse(
     (
@@ -85,7 +85,7 @@ export default async function OpengraphImage() {
             lineHeight: 1.4,
           }}
         >
-          Discover Verified Deals, Mega Festive Sales & Price Comparisons
+          Curated Shopping Guides, Festive Sales &amp; Product Comparisons
         </div>
         <div
           style={{

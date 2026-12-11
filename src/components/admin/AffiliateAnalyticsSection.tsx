@@ -881,7 +881,7 @@ export function AffiliateAnalyticsSection() {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. onlinesalelive-21 (leave blank to read from CSV)"
+                  placeholder="e.g. your-tracking-id-21 (leave blank to read from CSV)"
                   value={importTrackingId}
                   onChange={(e) => setImportTrackingId(e.target.value)}
                   className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"

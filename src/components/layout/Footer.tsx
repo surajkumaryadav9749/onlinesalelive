@@ -26,13 +26,13 @@ export const Footer: React.FC = () => {
             <div className="max-w-xl">
               <div className="flex items-center gap-2 text-orange-400 font-semibold text-xs tracking-wider uppercase mb-1">
                 <Zap size={16} />
-                <span>Instant Deal Alerts</span>
+                <span>Editorial Newsletter</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                Never Miss a Flash Deal or Price Drop
+                Shopping Guides & Editorial Updates
               </h3>
               <p className="text-sm text-slate-400 mt-1">
-                Get hand-picked, verified deals across Amazon, Flipkart, Myntra & AJIO straight to your inbox. No spam. No account required.
+                Explore buying advice and independent shopping tips. Amazon price tracking and price alerts are not offered.
               </p>
             </div>
 
@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
               {subscribed ? (
                 <div className="flex items-center gap-2 bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 px-5 py-3 rounded-xl text-sm font-medium">
                   <CheckCircle2 size={18} className="text-emerald-400" />
-                  <span>You&apos;re subscribed! We&apos;ll alert you on top price drops.</span>
+                  <span>Newsletter interest noted in this browser. Email delivery is not connected yet.</span>
                 </div>
               ) : (
                 <form
@@ -94,37 +94,37 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link href="/category/electronics" className="hover:text-white transition-colors">
+                <Link href="/category/electronics" prefetch={false} className="hover:text-white transition-colors">
                   Electronics
                 </Link>
               </li>
               <li>
-                <Link href="/category/headphones" className="hover:text-white transition-colors">
+                <Link href="/category/headphones" prefetch={false} className="hover:text-white transition-colors">
                   Headphones & Audio
                 </Link>
               </li>
               <li>
-                <Link href="/category/laptops" className="hover:text-white transition-colors">
+                <Link href="/category/laptops" prefetch={false} className="hover:text-white transition-colors">
                   Laptops
                 </Link>
               </li>
               <li>
-                <Link href="/category/clothing" className="hover:text-white transition-colors">
+                <Link href="/category/clothing" prefetch={false} className="hover:text-white transition-colors">
                   Clothing & Fashion
                 </Link>
               </li>
               <li>
-                <Link href="/category/shoes" className="hover:text-white transition-colors">
+                <Link href="/category/shoes" prefetch={false} className="hover:text-white transition-colors">
                   Footwear & Shoes
                 </Link>
               </li>
               <li>
-                <Link href="/category/watches" className="hover:text-white transition-colors">
+                <Link href="/category/watches" prefetch={false} className="hover:text-white transition-colors">
                   Watches & Smartwatches
                 </Link>
               </li>
               <li>
-                <Link href="/category/home-kitchen" className="hover:text-white transition-colors">
+                <Link href="/category/home-kitchen" prefetch={false} className="hover:text-white transition-colors">
                   Home & Kitchen
                 </Link>
               </li>
@@ -138,42 +138,42 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link href="/todays-deals" className="hover:text-white transition-colors">
+                <Link href="/todays-deals" prefetch={false} className="hover:text-white transition-colors">
                   Today&apos;s Deals
                 </Link>
               </li>
               <li>
-                <Link href="/discounts" className="hover:text-white transition-colors">
+                <Link href="/discounts" prefetch={false} className="hover:text-white transition-colors">
                   50%+ Major Discounts
                 </Link>
               </li>
               <li>
-                <Link href="/sale" className="hover:text-white transition-colors">
+                <Link href="/sale" prefetch={false} className="hover:text-white transition-colors">
                   Mega Festive Sale
                 </Link>
               </li>
               <li>
-                <Link href="/compare" className="hover:text-white transition-colors">
+                <Link href="/compare" prefetch={false} className="hover:text-white transition-colors">
                   Product Comparison
                 </Link>
               </li>
               <li>
-                <Link href="/products-under-500" className="hover:text-white transition-colors">
+                <Link href="/products-under-500" prefetch={false} className="hover:text-white transition-colors">
                   Products Under ₹500
                 </Link>
               </li>
               <li>
-                <Link href="/products-under-1000" className="hover:text-white transition-colors">
+                <Link href="/products-under-1000" prefetch={false} className="hover:text-white transition-colors">
                   Products Under ₹1000
                 </Link>
               </li>
               <li>
-                <Link href="/products-under-2000" className="hover:text-white transition-colors">
+                <Link href="/products-under-2000" prefetch={false} className="hover:text-white transition-colors">
                   Products Under ₹2000
                 </Link>
               </li>
               <li>
-                <Link href="/products-under-5000" className="hover:text-white transition-colors">
+                <Link href="/products-under-5000" prefetch={false} className="hover:text-white transition-colors">
                   Products Under ₹5000
                 </Link>
               </li>
@@ -187,42 +187,42 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <Link href="/guides" className="hover:text-white transition-colors">
+                <Link href="/guides" prefetch={false} className="hover:text-white transition-colors">
                   Buying Guides
                 </Link>
               </li>
               <li>
-                <Link href="/reviews" className="hover:text-white transition-colors">
+                <Link href="/reviews" prefetch={false} className="hover:text-white transition-colors">
                   Product Reviews
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="hover:text-white transition-colors">
+                <Link href="/blog" prefetch={false} className="hover:text-white transition-colors">
                   Shopping Hacks Blog
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-white transition-colors">
+                <Link href="/about" prefetch={false} className="hover:text-white transition-colors">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
+                <Link href="/contact" prefetch={false} className="hover:text-white transition-colors">
                   Contact Us
                 </Link>
               </li>
               <li>
-                <Link href="/affiliate-disclosure" className="hover:text-white transition-colors font-medium text-orange-400">
+                <Link href="/affiliate-disclosure" prefetch={false} className="hover:text-white transition-colors font-medium text-orange-400">
                   Affiliate Disclosure
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="hover:text-white transition-colors">
+                <Link href="/privacy-policy" prefetch={false} className="hover:text-white transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-white transition-colors">
+                <Link href="/terms" prefetch={false} className="hover:text-white transition-colors">
                   Terms of Service
                 </Link>
               </li>

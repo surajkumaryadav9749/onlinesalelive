@@ -144,10 +144,9 @@ const ShelfContainer: React.FC<{
 export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps> = ({ data }) => {
   const { discountCategories = [], budgetTiers = [], categories = [] } = data || {};
 
-  // If there's no data at all, return null
-  if (discountCategories.length === 0 && budgetTiers.length === 0 && categories.length === 0) {
-    return null;
-  }
+  const visibleBudgets = budgetTiers.length ? budgetTiers : [500, 1000, 2000, 5000].map((amount) => ({
+    amount, label: `Under ₹${amount}`, count: 0, href: `/products-under-${amount}`,
+  }));
 
   const renderDiscountCategoryCard = (item: DiscountCategoryItem, isMobileGrid: boolean = false) => {
     const IconComp = categoryIconMap[item.icon || ''] || Tv;
@@ -155,6 +154,7 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
       <Link
         key={item.slug}
         href={`/products?category=${item.slug}&minDiscount=50`}
+        prefetch={false}
         className={`group relative bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:border-red-400 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between overflow-hidden ${
           isMobileGrid ? 'w-full p-3' : 'shrink-0 w-44 sm:w-52 p-3.5 snap-start'
         }`}
@@ -207,6 +207,11 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
       {/* ==================================================== */}
       {/* ROW 1: 50%+ OFF CATEGORIES                           */}
       {/* ==================================================== */}
+      {discountCategories.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+        <h2 className="text-lg font-bold text-slate-900">50%+ Off Categories</h2>
+        <p className="text-sm text-slate-600">No qualifying discounts are currently published. Amazon prices and discounts must be checked on Amazon.</p>
+        <Link href="/products?minDiscount=50" className="text-sm text-orange-700 underline">Explore discount filters</Link>
+      </div>}
       {discountCategories.length > 0 && (
         <div className="space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between">
@@ -249,7 +254,7 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
       {/* ==================================================== */}
       {/* ROW 2: BUDGET CATEGORIES                             */}
       {/* ==================================================== */}
-      {budgetTiers.length > 0 && (
+      {visibleBudgets.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -258,22 +263,22 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
               </div>
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                  Shop Under ₹299, ₹399, ₹499, ₹599, ₹699, ₹799 & ₹899
+                  Shop by Budget
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500">
-                  Pocket-friendly deals matching verified current prices below each threshold
+                  Browse budget collections. Amazon listings without verified pricing are excluded.
                 </p>
               </div>
             </div>
           </div>
 
           <ShelfContainer ariaLabel="Shop by Budget">
-            {budgetTiers.map((tier: BudgetTierItem) => (
+            {visibleBudgets.map((tier: BudgetTierItem) => (
               <Link
                 key={tier.amount}
                 href={tier.href}
                 className="group relative shrink-0 w-36 sm:w-44 bg-linear-to-b from-white via-emerald-50/20 to-emerald-50/50 rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-lg hover:border-emerald-500 hover:-translate-y-1 transition-all duration-200 snap-start flex flex-col justify-between overflow-hidden"
-                aria-label={`Shop products under ₹${tier.amount} (${tier.count} items available)`}
+                aria-label={`Browse products under ₹${tier.amount}`}
               >
                 {/* Background watermark icon */}
                 <div className="absolute -right-3 -bottom-3 text-emerald-200/35 pointer-events-none group-hover:scale-110 group-hover:text-emerald-300/40 transition-transform duration-300">
@@ -286,7 +291,7 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
                     Under
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500">
-                    {tier.count} {tier.count === 1 ? 'item' : 'items'}
+                    {tier.count > 0 ? `${tier.count} ${tier.count === 1 ? 'item' : 'items'}` : 'Explore'}
                   </span>
                 </div>
 
@@ -349,6 +354,7 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
                 <Link
                   key={cat.id || cat.slug}
                   href={`/products?category=${cat.slug}`}
+                  prefetch={false}
                   className="group relative shrink-0 w-36 sm:w-44 bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs hover:shadow-lg hover:border-orange-400 hover:-translate-y-1 transition-all duration-200 snap-start flex flex-col justify-between overflow-hidden"
                   aria-label={`Browse ${cat.name} deals`}
                 >

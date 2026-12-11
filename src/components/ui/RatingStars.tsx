@@ -12,6 +12,7 @@ export const RatingStars: React.FC<RatingStarsProps> = ({
   reviewCount,
   size = 'sm',
 }) => {
+  if (!Number.isFinite(rating) || rating <= 0) return null;
   const starSize = size === 'sm' ? 14 : 16;
   const fullStars = Math.floor(rating);
   const hasHalfStar = rating % 1 >= 0.4 && rating % 1 <= 0.8;

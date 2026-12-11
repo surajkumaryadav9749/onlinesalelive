@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Article } from '@/models/Article';
@@ -13,12 +14,15 @@ export async function GET(req: NextRequest, { params }: Params) {
     const conn = await connectToDatabase();
     if (!conn) return errorResponse('Database connection failed', 503);
 
+    const { session } = await checkAdminAuth();
     const { id } = await params;
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const article = await Article.findOne(query).lean();
 
-    if (!article) return errorResponse('Article not found', 404);
-    return successResponse(article);
+    if (!article || (!session && article.isPublished === false)) {
+      return errorResponse('Article not found', 404);
+    }
+    return successResponse(session ? article : publicCatalog(article));
   } catch (err) {
     console.error('Error fetching article:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch article', 500);
@@ -39,6 +43,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const existing = await Article.findOne(query);
     if (!existing) return errorResponse('Article not found', 404);
+
+    const prevSlug = existing.slug;
+    const prevPublished = existing.isPublished;
 
     if (body.slug && body.slug !== existing.slug) {
       const normalizedSlug = String(body.slug).trim().toLowerCase();
@@ -64,7 +71,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.seoDescription !== undefined) existing.seoDescription = body.seoDescription;
 
     await existing.save();
-    revalidateContent('article', existing.slug);
+    revalidateContent('article', [prevSlug, existing.slug], prevSlug !== existing.slug || prevPublished !== existing.isPublished);
     return successResponse(existing);
   } catch (err) {
     console.error('Error updating article:', err instanceof Error ? err.message : err);

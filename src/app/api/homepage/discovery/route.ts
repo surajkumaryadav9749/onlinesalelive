@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getHomepageDiscoveryData } from '@/lib/data-service';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 /**
  * Public GET /api/homepage/discovery
@@ -18,7 +18,7 @@ export async function GET() {
       {
         status: 200,
         headers: {
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
         },
       }
     );

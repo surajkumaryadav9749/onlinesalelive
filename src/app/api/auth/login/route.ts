@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Admin } from '@/models/Admin';
-import { verifyPassword, signAdminToken, AUTH_COOKIE_CONFIG } from '@/lib/auth';
+import { verifyPassword, signAdminToken, isAuthConfigured, AUTH_COOKIE_CONFIG } from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isAuthConfigured()) {
+      console.error('Admin login blocked: AUTH_SECRET is not configured.');
+      return NextResponse.json(
+        { success: false, error: 'Authentication service is temporarily unavailable' },
+        { status: 503 }
+      );
+    }
     const body = await req.json();
     const { email, password } = body;
 

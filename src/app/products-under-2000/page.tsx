@@ -9,7 +9,7 @@ import { PriceRangeView } from '@/components/products/PriceRangeView';
 
 import { createPriceRangeMetadata } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = createPriceRangeMetadata(
   2000,
@@ -29,7 +29,7 @@ export default async function ProductsUnder2000Page() {
       maxPrice={2000}
       title="Top Value Picks Under ₹2000"
       subtitle="Feature-Packed Smartwatches, Durable Footwear & Modern Appliances"
-      introText="Step up your lifestyle with cutting-edge Bluetooth calling smartwatches, durable athletic footwear, and high-efficiency induction appliances—all verified below ₹2000."
+      introText="Step up your lifestyle with Bluetooth calling smartwatches, durable athletic footwear, and induction appliances—listed below ₹2000; confirm current store pricing and availability."
       initialProducts={products}
       relatedGuides={guides.slice(0, 3)}
       relatedCategories={categories.slice(0, 4)}

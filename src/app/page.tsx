@@ -36,13 +36,13 @@ import { buildCanonicalUrl } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'OnlineSaleLive | Best Deals, Sales & Discounts in India',
   description:
-    'Discover verified deals, mega festive sales, product comparisons, and lowest prices across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
+    'Discover curated recommendations, mega festive sales, product comparisons, and marketplace links across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
   alternates: {
     canonical: buildCanonicalUrl('/'),
   },
 };
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const [
@@ -149,7 +149,7 @@ export default async function HomePage() {
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Live Deals Catalog Updating</h2>
             <p className="text-slate-600 text-sm leading-relaxed mb-6">
-              Our team is syncing verified discounts and real-time price drops across Amazon, Flipkart, Myntra, AJIO, and Meesho. Check back shortly as fresh offers go live.
+              Explore independent buying guides and product recommendations. Check each store for its current price and availability.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -173,7 +173,7 @@ export default async function HomePage() {
           <section>
             <SectionHeader
               title="Today's Handpicked Deals"
-              subtitle="Limited-time price cuts and flash offers updated in real-time"
+              subtitle="Curated store offers; confirm current terms at the retailer"
               badge="Live Offers"
               viewAllLink="/todays-deals"
               viewAllText="View All Today's Deals"
@@ -190,11 +190,11 @@ export default async function HomePage() {
         {popularDealsResult.deals.length > 0 && (
           <section>
             <SectionHeader
-              title={popularDealsResult.isClickPopular ? 'Popular Verified Deals' : 'Featured Value Deals'}
+              title={popularDealsResult.isClickPopular ? 'Popular Store Recommendations' : 'Featured Recommendations'}
               subtitle={
                 popularDealsResult.isClickPopular
                   ? `Deals attracting the highest shopper activity over the past ${popularDealsResult.timeWindowDays} days`
-                  : 'Hand-picked price cuts with verified availability across partner stores'
+                  : 'Hand-picked recommendations; check current terms at each store'
               }
               badge={popularDealsResult.isClickPopular ? 'High Activity' : "Editor's Choice"}
               viewAllLink="/deals"
@@ -333,7 +333,7 @@ export default async function HomePage() {
           <section>
             <SectionHeader
               title="Expert Head-to-Head Comparisons"
-              subtitle="Side-by-side spec breakdowns, benchmark scores, and laboratory verdict notes"
+              subtitle="Side-by-side specification breakdowns and editorial verdict notes"
               badge="Side by Side"
               viewAllLink="/compare"
               viewAllText="View All Comparisons"
@@ -351,7 +351,7 @@ export default async function HomePage() {
           <section>
             <SectionHeader
               title="Expert Buying Guides & Recommendations"
-              subtitle="In-depth laboratory tests and specs comparisons to guide your purchases"
+              subtitle="Editorial buying guides and specification comparisons to guide your purchases"
               badge="Buyer Advice"
               viewAllLink="/guides"
               viewAllText="Read All Guides"
@@ -368,9 +368,9 @@ export default async function HomePage() {
         {reviews.length > 0 && (
           <section>
             <SectionHeader
-              title="Latest Hands-On Product Reviews"
+              title="Latest Editorial Product Reviews"
               subtitle="Unbiased assessments with detailed pros, cons, and store comparisons"
-              badge="Verified Tests"
+              badge="Editorial Research"
               viewAllLink="/reviews"
               viewAllText="See All Reviews"
             />
@@ -410,7 +410,7 @@ export default async function HomePage() {
               Confused Between Two Products?
             </h3>
             <p className="text-sm text-slate-300 max-w-xl">
-              Use our side-by-side comparison tool to evaluate specifications, benchmark ratings, battery longevity, and marketplace prices in one clean matrix.
+              Use our side-by-side comparison tool to evaluate specifications, key features, and marketplace options in one clean matrix.
             </p>
           </div>
           <Link

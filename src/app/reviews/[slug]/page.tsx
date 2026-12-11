@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 
-export const revalidate = 60;
+export const revalidate = 21600;
 export const dynamicParams = true;
 
 interface ReviewPageProps {
@@ -72,7 +72,7 @@ export default async function ReviewDetailPage({ params }: ReviewPageProps) {
   ]);
 
   const reviewSchema = generateArticleSchema({
-    title: `${review.title} — Editorial Review & Lab Test`,
+    title: `${review.title} — Editorial Review & Overview`,
     description: review.verdict,
     url: buildCanonicalUrl(`/reviews/${review.slug}`),
     image: review.image,
@@ -101,7 +101,7 @@ export default async function ReviewDetailPage({ params }: ReviewPageProps) {
             Editorial Evaluation
           </span>
           <span className="text-[11px] text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full font-medium">
-            Staff Lab Assessment • Not Customer Submissions
+            Editorial Research • Independent Overview
           </span>
           <RatingStars rating={review.rating} size="sm" />
         </div>
@@ -118,7 +118,7 @@ export default async function ReviewDetailPage({ params }: ReviewPageProps) {
           <span>•</span>
           <span className="flex items-center gap-1.5">
             <Calendar size={14} className="text-slate-400" />
-            Tested: {review.date}
+            Published: {review.date}
           </span>
         </div>
       </div>
@@ -142,7 +142,7 @@ export default async function ReviewDetailPage({ params }: ReviewPageProps) {
           </span>
           <div className="flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full text-xs font-bold text-white">
             <Award size={14} className="text-amber-400" />
-            <span>Score: {review.rating} / 5.0</span>
+            <span>Editorial overview</span>
           </div>
         </div>
         <p className="text-base sm:text-lg font-medium leading-relaxed text-slate-200 italic">
@@ -195,7 +195,7 @@ export default async function ReviewDetailPage({ params }: ReviewPageProps) {
       {/* Specifications */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs">
         <h2 className="text-lg font-bold text-slate-900">
-          Tested Specifications
+          Product Specifications
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
           {Object.entries(review.specifications).map(([key, val]) => (
@@ -272,7 +272,7 @@ export default async function ReviewDetailPage({ params }: ReviewPageProps) {
       <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-500 leading-relaxed space-y-1">
         <p className="font-semibold text-slate-700">Editorial Independence & Affiliate Policy</p>
         <p>
-          This review is an independent editorial assessment conducted by our in-house testing staff. Ratings and verdict summaries represent our editorial analysis, not aggregated user reviews. When you buy through our links, we may receive an affiliate commission at no extra cost to you.
+          This page provides editorial research and purchase considerations. It does not establish hands-on testing or verified customer reviews. When you buy through our links, we may receive an affiliate commission at no extra cost to you.
         </p>
       </div>
     </div>

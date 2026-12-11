@@ -6,19 +6,19 @@ import { Clock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { buildCanonicalUrl } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Today's Best Shopping Deals & Flash Discounts | OnlineSaleLive",
   description:
-    'Exclusive 24-hour deals, lightning offers, and price drops with lowest pricing across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
+    'Exclusive 24-hour deals, lightning offers, and price drops with store pricing across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
   alternates: {
     canonical: buildCanonicalUrl('/todays-deals'),
   },
   openGraph: {
     title: "Today's Best Shopping Deals & Flash Discounts | OnlineSaleLive",
     description:
-      'Exclusive 24-hour deals, lightning offers, and price drops with lowest pricing across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
+      'Exclusive 24-hour deals, lightning offers, and price drops with store pricing across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
     url: buildCanonicalUrl('/todays-deals'),
     siteName: 'OnlineSaleLive',
     locale: 'en_IN',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "Today's Best Shopping Deals & Flash Discounts | OnlineSaleLive",
     description:
-      'Exclusive 24-hour deals, lightning offers, and price drops with lowest pricing across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
+      'Exclusive 24-hour deals, lightning offers, and price drops with store pricing across Amazon, Flipkart, Myntra, AJIO, and Meesho.',
   },
 };
 
@@ -51,7 +51,7 @@ export default async function TodaysDealsPage() {
             Today&apos;s Best Shopping Deals
           </h1>
           <p className="text-red-100 text-sm sm:text-base leading-relaxed">
-            Exclusive 24-hour deals and price drops with guaranteed lowest pricing on popular products across India.
+            Exclusive 24-hour deals and price drops with store pricing on popular products across India.
           </p>
         </div>
       </div>

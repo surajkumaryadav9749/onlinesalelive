@@ -31,7 +31,7 @@ export default async function EditReviewPage({ params }: EditReviewProps) {
     productName: review.productName || '',
     productSlug: review.productSlug || '',
     image: review.image || '',
-    rating: review.rating || 4.5,
+    rating: review.rating ?? 0,
     verdict: review.verdict || '',
     pros: review.pros || [],
     cons: review.cons || [],

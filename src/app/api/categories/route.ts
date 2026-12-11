@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Category } from '@/models/Category';
 import { checkAdminAuth, errorResponse, successResponse } from '@/lib/api-helpers';
-import { revalidateCatalog } from '@/lib/revalidate';
+import { revalidateCategory } from '@/lib/revalidate';
 
 export async function GET(req: NextRequest) {
   try {
@@ -152,7 +152,7 @@ export async function POST(req: NextRequest) {
       isActive: Boolean(isActive),
     });
 
-    revalidateCatalog(undefined, normalizedSlug);
+    revalidateCategory(normalizedSlug, true);
     return successResponse(category, 201);
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Failed to create category';

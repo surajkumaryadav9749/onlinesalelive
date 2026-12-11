@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 
 import { buildCanonicalUrl } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: 'Expert Buying Guides | Best Products & Budget Recommendations in India',
@@ -51,7 +51,7 @@ export default async function GuidesPage() {
             In-Depth Buying Guides
           </h1>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Our editorial guides distill hundreds of hours of hands-on testing, specs scrutiny, and real customer reviews to help you make confident purchases.
+            Our guides explain specifications, purchase tradeoffs, and practical checks to help you choose. They do not imply hands-on testing.
           </p>
         </div>
       </div>

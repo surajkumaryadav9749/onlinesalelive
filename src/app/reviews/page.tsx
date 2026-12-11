@@ -7,19 +7,19 @@ import type { Metadata } from 'next';
 
 import { buildCanonicalUrl } from '@/lib/seo';
 
-export const revalidate = 60;
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
-  title: 'Hands-on Product Reviews & Verdicts | OnlineSaleLive',
+  title: 'Editorial Product Reviews & Verdicts | OnlineSaleLive',
   description:
-    'Unbiased, comprehensive product reviews with laboratory testing, pros, cons, and multi-store price comparisons across India.',
+    'Independent editorial product reviews with specification breakdowns, pros, cons, and multi-store comparisons across India.',
   alternates: {
     canonical: buildCanonicalUrl('/reviews'),
   },
   openGraph: {
-    title: 'Hands-on Product Reviews & Verdicts | OnlineSaleLive',
+    title: 'Editorial Product Reviews & Verdicts | OnlineSaleLive',
     description:
-      'Unbiased, comprehensive product reviews with laboratory testing, pros, cons, and multi-store price comparisons across India.',
+      'Independent editorial product reviews with specification breakdowns, pros, cons, and multi-store comparisons across India.',
     url: buildCanonicalUrl('/reviews'),
     siteName: 'OnlineSaleLive',
     locale: 'en_IN',
@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hands-on Product Reviews & Verdicts | OnlineSaleLive',
+    title: 'Editorial Product Reviews & Verdicts | OnlineSaleLive',
     description:
-      'Unbiased, comprehensive product reviews with laboratory testing, pros, cons, and multi-store price comparisons across India.',
+      'Independent editorial product reviews with specification breakdowns, pros, cons, and multi-store comparisons across India.',
   },
 };
 
@@ -51,7 +51,7 @@ export default async function ReviewsPage() {
             In-Depth Product Reviews
           </h1>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Real testing, detailed pros and cons, benchmark comparisons, and live pricing from Amazon, Flipkart, Myntra, and AJIO.
+            Editorial product research, specifications, and purchase considerations. Confirm current prices and availability at the store.
           </p>
         </div>
       </div>
@@ -67,7 +67,7 @@ export default async function ReviewsPage() {
         <div className="text-center py-16 bg-white rounded-2xl border border-slate-200 p-8 max-w-xl mx-auto shadow-xs">
           <Award size={32} className="mx-auto text-slate-400 mb-3" />
           <p className="text-base text-slate-700 font-semibold">No product reviews published yet.</p>
-          <p className="text-xs text-slate-400 mt-1">Our review desk is testing gadgets and apparel. Detailed verdicts will be published soon.</p>
+          <p className="text-xs text-slate-400 mt-1">Our editorial desk is preparing product research and overviews. Detailed summaries will be published soon.</p>
         </div>
       )}
     </div>

@@ -5,7 +5,7 @@ export const guides: Guide[] = [
     id: 'guide-1',
     title: 'Best Earbuds Under ₹1000 in India (2026 Edition)',
     slug: 'best-earbuds-under-1000',
-    excerpt: 'Looking for true wireless earbuds under ₹1000 with punchy bass, long battery life, and Active Noise Cancellation? Here are our top laboratory-tested picks.',
+    excerpt: 'Looking for true wireless earbuds under ₹1000 with punchy bass, long battery life, and Active Noise Cancellation? Here are product features and purchase considerations.',
     content: `
       Finding reliable True Wireless Stereo (TWS) earbuds under ₹1,000 used to mean compromising heavily on audio clarity and microphone performance. Today, intense competition between brands like boAt, Noise, Boult, and pTron has democratized features like 32dB Active Noise Cancellation, ENC quad-microphones, and low latency game modes at three-digit prices.
 

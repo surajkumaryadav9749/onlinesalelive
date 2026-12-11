@@ -1,4 +1,6 @@
 'use client';
+import { formatCatalogPrice } from '@/lib/amazon-compliance';
+
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -36,11 +38,11 @@ export const DealCard: React.FC<DealCardProps> = ({ deal }) => {
             setImgSrc(defaultPlaceholder);
           }}
         />
-        <div className="absolute top-2 left-2">
+        {deal.discountPercent > 0 && <div className="absolute top-2 left-2">
           <span className="bg-red-600 text-white font-extrabold text-xs px-2 py-0.5 rounded shadow-sm">
             {deal.discountPercent}% OFF
           </span>
-        </div>
+        </div>}
       </div>
 
       {/* Details Area */}
@@ -53,7 +55,7 @@ export const DealCard: React.FC<DealCardProps> = ({ deal }) => {
           </div>
 
           {/* Title */}
-          <Link href={`/product/${deal.product.slug}`} className="block group-hover:text-blue-600">
+          <Link href={`/product/${deal.product.slug}`} prefetch={false} className="block group-hover:text-blue-600">
             <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-2">
               {deal.title}
             </h3>
@@ -65,14 +67,14 @@ export const DealCard: React.FC<DealCardProps> = ({ deal }) => {
           {/* Price Row */}
           <div className="mt-3 flex items-baseline gap-2.5">
             <span className="text-xl font-black text-slate-900">
-              ₹{deal.product.price.toLocaleString('en-IN')}
+              {formatCatalogPrice(deal.product.price)}
             </span>
-            <span className="text-xs text-slate-400 line-through">
+            {deal.product.price > 0 && <><span className="text-xs text-slate-400 line-through">
               ₹{deal.product.originalPrice.toLocaleString('en-IN')}
             </span>
             <span className="text-xs font-semibold text-emerald-600">
               Save ₹{(deal.product.originalPrice - deal.product.price).toLocaleString('en-IN')}
-            </span>
+            </span></>}
           </div>
         </div>
 
@@ -84,11 +86,12 @@ export const DealCard: React.FC<DealCardProps> = ({ deal }) => {
               <span>Ends in {deal.endsIn}</span>
             </div>
           ) : (
-            <span className="text-xs text-slate-400">Verified deal</span>
+            <span className="text-xs text-slate-400">Check current store terms</span>
           )}
 
           <Link
             href={`/product/${deal.product.slug}`}
+            prefetch={false}
             className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-orange-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors shrink-0 shadow-2xs"
           >
             <span>View Deal</span>

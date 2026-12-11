@@ -46,7 +46,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
             <span>{post.date}</span>
           </div>
 
-          <Link href={`/blog/${post.slug}`} className="block group-hover:text-blue-600">
+          <Link href={`/blog/${post.slug}`} prefetch={false} className="block group-hover:text-blue-600">
             <h3 className="font-bold text-slate-900 text-base leading-snug line-clamp-2">
               {post.title}
             </h3>
@@ -60,6 +60,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
           <span className="text-xs text-slate-500">By {post.author}</span>
           <Link
             href={`/blog/${post.slug}`}
+            prefetch={false}
             className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 group-hover:text-blue-700"
           >
             <span>Read Article</span>

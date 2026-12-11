@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Comparison } from '@/models/Comparison';
@@ -9,16 +10,17 @@ export async function GET(req: NextRequest) {
     const conn = await connectToDatabase();
     if (!conn) return errorResponse('Database connection failed', 503);
 
+    const { session } = await checkAdminAuth();
     const { searchParams } = new URL(req.url);
     const all = searchParams.get('all') === 'true';
 
-    const filter: Record<string, unknown> = all ? {} : { isPublished: true };
+    const filter: Record<string, unknown> = all && session ? {} : { isPublished: true };
     const comparisons = await Comparison.find(filter)
-      .populate('products', 'name slug price originalPrice image discountPercent category')
+      .populate('products', 'name slug price originalPrice image discountPercent category marketplaces')
       .sort({ createdAt: -1 })
       .lean();
 
-    return successResponse(comparisons);
+    return successResponse(session ? comparisons : publicCatalog(comparisons));
   } catch (err) {
     console.error('Error fetching comparisons:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch comparisons', 500);

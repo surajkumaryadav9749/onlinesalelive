@@ -1,3 +1,4 @@
+import { formatCatalogPrice } from '@/lib/amazon-compliance';
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,7 +26,7 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 
-export const revalidate = 60;
+export const revalidate = 21600;
 export const dynamicParams = true;
 
 interface GuidePageProps {
@@ -180,7 +181,7 @@ export default async function GuideDetailPage({ params }: GuidePageProps) {
 
               <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 shrink-0">
                 <span className="text-xl font-black text-slate-900">
-                  ₹{pick.price.toLocaleString('en-IN')}
+                  {formatCatalogPrice(pick.price)}
                 </span>
                 {pick.productSlug && (
                   <Link

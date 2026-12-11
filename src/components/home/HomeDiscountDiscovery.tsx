@@ -146,7 +146,7 @@ export const HomeDiscountDiscovery: React.FC<HomeDiscountDiscoveryProps> = ({ pr
             No products currently in the {activeLabel} range
           </h4>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Our catalog is continuously refreshed with verified deals. Try selecting another discount tier or browse the complete product catalog.
+            Our catalog is updated with curated deals. Try selecting another discount tier or browse the complete product catalog.
           </p>
           <div className="pt-2 flex justify-center gap-3">
             <button

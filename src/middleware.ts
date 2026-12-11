@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 
 const AUTH_COOKIE_NAME = 'onlinesalelive_admin_token';
-const AUTH_SECRET =
-  process.env.AUTH_SECRET || 'onlinesalelive_super_secure_jwt_secret_key_32chars_min';
-const secretKey = new TextEncoder().encode(AUTH_SECRET);
+
+function getMiddlewareSecretKey(): Uint8Array | null {
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (!secret) {
+    return null;
+  }
+  return new TextEncoder().encode(secret);
+}
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -14,10 +19,13 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  const secretKey = getMiddlewareSecretKey();
   const token = req.cookies.get(AUTH_COOKIE_NAME)?.value;
   let isAuthenticated = false;
 
-  if (token) {
+  if (!secretKey) {
+    console.error('[Middleware] AUTH_SECRET is not configured; failing closed for admin routes.');
+  } else if (token) {
     try {
       const { payload } = await jwtVerify(token, secretKey);
       if (payload.id && payload.role === 'admin') {

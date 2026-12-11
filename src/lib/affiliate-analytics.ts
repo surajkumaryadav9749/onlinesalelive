@@ -600,7 +600,7 @@ export async function importAffiliateReport(
 }> {
   const marketplace: MarketplaceName = options.marketplace || 'Amazon';
   const defaultTrackingId =
-    options.defaultTrackingId || process.env.AMAZON_ASSOCIATE_TAG || 'onlinesalelive-21';
+    options.defaultTrackingId || process.env.AMAZON_ASSOCIATE_TAG || 'unassigned';
   const rawReportName = options.rawReportName || 'Amazon_Associates_Report.csv';
 
   if (!csvContent || !csvContent.trim()) {

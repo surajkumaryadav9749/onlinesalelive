@@ -1,9 +1,12 @@
 'use client';
+import { formatCatalogPrice } from '@/lib/amazon-compliance';
+
 
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Product } from '@/types';
+import { isAllowedMarketplaceUrl, MARKETPLACE_CONFIGS } from '@/lib/marketplaces';
 import { MarketplaceBadge } from '@/components/ui/MarketplaceBadge';
 import { RatingStars } from '@/components/ui/RatingStars';
 import { DealBadge } from '@/components/ui/DealBadge';
@@ -22,10 +25,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
     product.image && product.image.trim() !== '' ? product.image : defaultPlaceholder
   );
 
-  // Find lowest price marketplace among active, in-stock offers
-  const validMarketplaces = (product.marketplaces || []).filter(
-    (m) => m.price !== null && m.inStock && m.isActive !== false
-  );
+  // Find active marketplaces (exclude Amazon while affiliate links are disabled)
+  const validMarketplaces = (product.marketplaces || []).filter((m) => {
+    if (m.isActive === false) return false;
+    if (m.name === 'Amazon') {
+      if (!MARKETPLACE_CONFIGS.Amazon.affiliateEnabled) return false;
+      const dest = m.isAffiliate && m.affiliateUrl ? m.affiliateUrl : m.url;
+      return isAllowedMarketplaceUrl('Amazon', dest);
+    }
+    return m.price !== null && m.inStock;
+  });
 
   return (
     <div className="group relative bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:border-slate-300 transition-all duration-200 flex flex-col overflow-hidden">
@@ -51,6 +60,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
       {/* Image Area */}
       <Link
         href={`/product/${product.slug}`}
+        prefetch={false}
         className="relative block w-full pt-[80%] bg-slate-50 overflow-hidden"
       >
         <Image
@@ -79,7 +89,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
           </div>
 
           {/* Title */}
-          <Link href={`/product/${product.slug}`} className="block group-hover:text-blue-600">
+          <Link href={`/product/${product.slug}`} prefetch={false} className="block group-hover:text-blue-600">
             <h3 className="font-semibold text-slate-900 text-sm leading-snug line-clamp-2 min-h-[2.5rem]">
               {product.name}
             </h3>
@@ -88,7 +98,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
           {/* Pricing */}
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-lg font-extrabold text-slate-900">
-              ₹{product.price.toLocaleString('en-IN')}
+              {formatCatalogPrice(product.price)}
             </span>
             {product.originalPrice > product.price && (
               <>
@@ -103,23 +113,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
           </div>
 
           {/* Marketplace Badges */}
-          <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-slate-400 mr-1">Available at:</span>
-            {validMarketplaces.slice(0, 3).map((m) => (
-              <MarketplaceBadge key={m.name} name={m.name} size="sm" />
-            ))}
-            {validMarketplaces.length > 3 && (
-              <span className="text-[11px] text-slate-400 font-medium">
-                +{validMarketplaces.length - 3} more
-              </span>
-            )}
-          </div>
+          {validMarketplaces.length > 0 && (
+            <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-slate-400 mr-1">Store links:</span>
+              {validMarketplaces.slice(0, 3).map((m) => (
+                <MarketplaceBadge key={m.name} name={m.name} size="sm" />
+              ))}
+              {validMarketplaces.length > 3 && (
+                <span className="text-[11px] text-slate-400 font-medium">
+                  +{validMarketplaces.length - 3} more
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}
         <div className="mt-4 pt-3 flex items-center gap-2">
           <Link
             href={`/product/${product.slug}`}
+            prefetch={false}
             className="flex-1 inline-flex items-center justify-center gap-1 bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white font-semibold text-xs py-2 px-3 rounded-xl transition-colors shadow-2xs"
           >
             <span>View Deal</span>
@@ -127,6 +140,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
           </Link>
           <Link
             href={`/compare?productA=${product.slug}`}
+            prefetch={false}
             title="Compare with other products"
             className="p-2 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-600 rounded-xl transition-colors"
             aria-label="Compare"

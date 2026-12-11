@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { products as mockProducts } from '@/data/products';
 import { categories as mockCategories } from '@/data/categories';
 import { deals as mockDeals } from '@/data/deals';
@@ -31,9 +32,10 @@ import { Comparison as ComparisonModel } from '@/models/Comparison';
 import { AffiliateClick as AffiliateClickModel } from '@/models/AffiliateClick';
 import { HeroBanner as HeroBannerModel } from '@/models/HeroBanner';
 import { matchesDiscountRange } from '@/lib/filter-utils';
+import { MARKETPLACE_CONFIGS } from '@/lib/marketplaces';
 
 // Helper to execute MongoDB query with mock fallback
-async function withDbFallback<T>(dbQuery: () => Promise<T>, fallback: () => T | Promise<T>): Promise<T> {
+async function rawDbFallback<T>(dbQuery: () => Promise<T>, fallback: () => T | Promise<T>): Promise<T> {
   const allowMockFallback = !process.env.MONGODB_URI || process.env.ENABLE_MOCK_FALLBACK === 'true';
 
   if (!process.env.MONGODB_URI) {
@@ -86,6 +88,11 @@ async function withDbFallback<T>(dbQuery: () => Promise<T>, fallback: () => T | 
     }
     throw err;
   }
+}
+
+// Apply the same presentation policy to database results and offline fixtures.
+async function withDbFallback<T>(dbQuery: () => Promise<T>, fallback: () => T | Promise<T>): Promise<T> {
+  return publicCatalog(await rawDbFallback(dbQuery, fallback));
 }
 
 // Raw MongoDB Document Types for Mappers
@@ -175,6 +182,7 @@ interface RawReviewDoc {
   _id: unknown;
   title: string;
   slug: string;
+  product?: unknown;
   productSlug?: string;
   productName?: string;
   image?: string;
@@ -253,7 +261,7 @@ function mapProduct(doc: RawProductDoc): Product {
     price: doc.price,
     originalPrice: doc.originalPrice || doc.price,
     discountPercent: doc.discountPercent || 0,
-    rating: doc.rating || 4.5,
+    rating: doc.rating || 0,
     reviewCount: doc.reviewCount || 0,
     category: categoryName,
     categorySlug: doc.categorySlug || '',
@@ -304,8 +312,8 @@ function mapDeal(doc: RawDealDoc): Deal {
         doc.originalPrice > doc.currentPrice && doc.currentPrice > 0
           ? calculateDiscount(doc.currentPrice, doc.originalPrice)
           : doc.discountPercent,
-      rating: 4.5,
-      reviewCount: 120,
+      rating: 0,
+      reviewCount: 0,
       category: 'Electronics',
       categorySlug: 'electronics',
       pros: [],
@@ -389,7 +397,7 @@ function mapReview(doc: RawReviewDoc): Review {
     productSlug: doc.productSlug || '',
     productName: doc.productName || doc.title,
     image: doc.image || '',
-    rating: doc.rating || 4.5,
+    rating: doc.rating || 0,
     verdict: doc.verdict || '',
     pros: doc.pros || [],
     cons: doc.cons || [],
@@ -507,7 +515,8 @@ export async function getProductsUnderPrice(maxPrice: number): Promise<Product[]
   return withDbFallback(
     async () => {
       const docs = await ProductModel.find({
-        price: { $lte: maxPrice },
+        'marketplaces.name': { $ne: 'Amazon' },
+        price: { $gt: 0, $lte: maxPrice },
         isActive: { $ne: false },
       })
         .populate('category')
@@ -515,7 +524,7 @@ export async function getProductsUnderPrice(maxPrice: number): Promise<Product[]
         .lean();
       return docs.map(mapProduct);
     },
-    () => mockProducts.filter((p) => p.price <= maxPrice)
+    () => publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price <= maxPrice)
   );
 }
 
@@ -863,6 +872,9 @@ export async function getFeaturedCategories(limit = 8): Promise<Category[]> {
 // Convert a Product with a deal/discount into a Deal object
 export function productToDeal(product: Product): Deal {
   const primaryOffer =
+    (product.marketplaces || []).find(
+      (m) => m.isActive !== false && !(m.name === 'Amazon' && !MARKETPLACE_CONFIGS.Amazon.affiliateEnabled)
+    ) ||
     (product.marketplaces || []).find((m) => m.isActive !== false) ||
     product.marketplaces?.[0];
 
@@ -1160,6 +1172,7 @@ export async function getMajorDiscounts(minDiscount = 50): Promise<Product[]> {
   return withDbFallback(
     async () => {
       const docs = await ProductModel.find({
+        'marketplaces.name': { $ne: 'Amazon' },
         discountPercent: { $gte: minDiscount },
         isActive: { $ne: false },
       })
@@ -1168,12 +1181,12 @@ export async function getMajorDiscounts(minDiscount = 50): Promise<Product[]> {
         .lean();
       return docs.map(mapProduct);
     },
-    () => mockProducts.filter((p) => p.discountPercent >= minDiscount)
+    () => publicCatalog(mockProducts).filter((p) => p.discountPercent >= minDiscount)
   );
 }
 
 export async function getProductsByDiscountRange(range: number, limit = 50): Promise<Product[]> {
-  const query: Record<string, unknown> = { isActive: { $ne: false } };
+  const query: Record<string, unknown> = { isActive: { $ne: false }, 'marketplaces.name': { $ne: 'Amazon' } };
   if (range >= 90) {
     query.discountPercent = { $gte: 90 };
   } else {
@@ -1188,7 +1201,7 @@ export async function getProductsByDiscountRange(range: number, limit = 50): Pro
         .lean();
       return docs.map(mapProduct);
     },
-    () => mockProducts.filter((p) => matchesDiscountRange(p.discountPercent, range)).slice(0, limit)
+    () => publicCatalog(mockProducts).filter((p) => matchesDiscountRange(p.discountPercent, range)).slice(0, limit)
   );
 }
 
@@ -1250,6 +1263,48 @@ export async function getRelatedGuides(
   );
 }
 
+async function mapAndSanitizeReviews(docs: RawReviewDoc[]): Promise<Review[]> {
+  if (docs.length === 0) return [];
+  const productIds = docs
+    .map((d) => d.product)
+    .filter((id): id is NonNullable<typeof id> => Boolean(id) && typeof id !== 'object');
+  const productSlugs = docs
+    .map((d) => (d.productSlug || '').trim().toLowerCase())
+    .filter(Boolean);
+
+  const orConditions: Record<string, unknown>[] = [];
+  if (productIds.length > 0) orConditions.push({ _id: { $in: productIds } });
+  if (productSlugs.length > 0) orConditions.push({ slug: { $in: productSlugs } });
+
+  const linkedProducts =
+    orConditions.length > 0
+      ? await ProductModel.find({ $or: orConditions }, { _id: 1, slug: 1, marketplaces: 1 }).lean()
+      : [];
+
+  const byId = new Map(linkedProducts.map((p) => [String(p._id), (p.marketplaces || []) as NonNullable<Product['marketplaces']>]));
+  const bySlug = new Map(linkedProducts.map((p) => [String(p.slug).toLowerCase(), (p.marketplaces || []) as NonNullable<Product['marketplaces']>]));
+
+  return docs.map((doc) => {
+    const mapped = mapReview(doc);
+    const linkedOffers: NonNullable<Product['marketplaces']> =
+      (doc.product ? byId.get(String(doc.product)) : undefined) ??
+      (doc.productSlug ? bySlug.get(doc.productSlug.trim().toLowerCase()) : undefined) ??
+      [];
+
+    if (mapped.marketplaces.length === 0 && linkedOffers.length > 0) {
+      mapped.marketplaces = linkedOffers;
+    }
+
+    if (linkedOffers.some((o) => o?.name === 'Amazon') && !mapped.marketplaces.some((o) => o?.name === 'Amazon')) {
+      const sanitized = publicCatalog({ ...mapped, product: { marketplaces: linkedOffers } });
+      delete (sanitized as Record<string, unknown>).product;
+      return sanitized;
+    }
+
+    return publicCatalog(mapped);
+  });
+}
+
 // ================= Review Queries =================
 export async function getAllReviews(): Promise<Review[]> {
   return withDbFallback(
@@ -1257,7 +1312,7 @@ export async function getAllReviews(): Promise<Review[]> {
       const docs = await ReviewModel.find({ isPublished: true })
         .sort({ publishedAt: -1 })
         .lean();
-      return docs.map(mapReview);
+      return mapAndSanitizeReviews(docs as RawReviewDoc[]);
     },
     () => mockReviews
   );
@@ -1267,7 +1322,9 @@ export async function getReviewBySlug(slug: string): Promise<Review | undefined>
   return withDbFallback(
     async () => {
       const doc = await ReviewModel.findOne({ slug: slug.toLowerCase(), isPublished: true }).lean();
-      return doc ? mapReview(doc) : undefined;
+      if (!doc) return undefined;
+      const mapped = await mapAndSanitizeReviews([doc as RawReviewDoc]);
+      return mapped[0];
     },
     () => mockReviews.find((r) => r.slug === slug)
   );
@@ -1301,7 +1358,7 @@ export async function getRelatedReviews(
           .lean();
       }
 
-      return docs.map(mapReview);
+      return mapAndSanitizeReviews(docs as RawReviewDoc[]);
     },
     () => {
       if (pSlug) {
@@ -1534,7 +1591,7 @@ export async function searchProducts(options: SearchProductOptions = {}): Promis
           $elemMatch: {
             name: new RegExp(`^${marketplace.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
             isActive: { $ne: false },
-            inStock: true,
+            ...(marketplace.toLowerCase() === 'amazon' ? {} : { inStock: true }),
           },
         };
       }
@@ -1549,6 +1606,10 @@ export async function searchProducts(options: SearchProductOptions = {}): Promis
 
       if (minDiscount !== undefined) {
         filter.discountPercent = { $gte: minDiscount };
+      }
+
+      if (filter.price || filter.discountPercent) {
+        filter['marketplaces.name'] = { $ne: 'Amazon' };
       }
 
       // Determine deterministic sort order
@@ -1594,7 +1655,7 @@ export async function searchProducts(options: SearchProductOptions = {}): Promis
     },
     () => {
       // Fallback in-memory search across mock products
-      let filtered = [...mockProducts];
+      let filtered = publicCatalog([...mockProducts]);
 
       if (rawQ) {
         const lowerQ = rawQ.toLowerCase();
@@ -1617,16 +1678,16 @@ export async function searchProducts(options: SearchProductOptions = {}): Promis
             (m) =>
               m.name.toLowerCase() === marketplace.toLowerCase() &&
               m.isActive !== false &&
-              m.inStock
+              (marketplace.toLowerCase() === 'amazon' ? MARKETPLACE_CONFIGS.Amazon.affiliateEnabled : m.inStock)
           )
         );
       }
 
       if (minPrice !== undefined) {
-        filtered = filtered.filter((p) => p.price >= minPrice);
+        filtered = filtered.filter((p) => p.price > 0 && p.price >= minPrice);
       }
       if (maxPrice !== undefined) {
-        filtered = filtered.filter((p) => p.price <= maxPrice);
+        filtered = filtered.filter((p) => p.price > 0 && p.price <= maxPrice);
       }
       if (minDiscount !== undefined) {
         filtered = filtered.filter((p) => p.discountPercent >= minDiscount);
@@ -1725,7 +1786,7 @@ export async function searchEntities(q: string): Promise<SearchEntitiesResult> {
       return {
         categories: catDocs.map(mapCategory),
         guides: guideDocs.map(mapGuide),
-        reviews: reviewDocs.map(mapReview),
+        reviews: await mapAndSanitizeReviews(reviewDocs as RawReviewDoc[]),
         blogPosts: blogDocs.map(mapBlogPost),
       };
     },
@@ -1822,6 +1883,7 @@ export async function getHomepageDiscoveryData(): Promise<HomepageDiscoveryData>
         {
           $match: {
             isActive: true,
+            'marketplaces.name': { $ne: 'Amazon' },
             discountPercent: { $gte: 50, $lte: 100 },
           },
         },
@@ -1862,7 +1924,8 @@ export async function getHomepageDiscoveryData(): Promise<HomepageDiscoveryData>
         {
           $match: {
             isActive: true,
-            price: { $lt: 899 },
+            'marketplaces.name': { $ne: 'Amazon' },
+            price: { $gt: 0, $lt: 899 },
           },
         },
         {
@@ -1918,7 +1981,7 @@ export async function getHomepageDiscoveryData(): Promise<HomepageDiscoveryData>
     // Mock fallback when DB is disconnected
     () => {
       // Qualifying mock products with discount >= 50
-      const qualifyingProducts = mockProducts.filter((p) => p.discountPercent >= 50);
+      const qualifyingProducts = publicCatalog(mockProducts).filter((p) => p.discountPercent >= 50);
       const catCountMap = new Map<string, { count: number; sampleImage: string }>();
       for (const p of qualifyingProducts) {
         const slug = (p.categorySlug || p.category).toLowerCase();
@@ -1948,13 +2011,13 @@ export async function getHomepageDiscoveryData(): Promise<HomepageDiscoveryData>
       discountCategories.sort((a, b) => b.count - a.count);
 
       const budgetTiersRaw = [
-        { amount: 299, count: mockProducts.filter((p) => p.price < 299).length },
-        { amount: 399, count: mockProducts.filter((p) => p.price < 399).length },
-        { amount: 499, count: mockProducts.filter((p) => p.price < 499).length },
-        { amount: 599, count: mockProducts.filter((p) => p.price < 599).length },
-        { amount: 699, count: mockProducts.filter((p) => p.price < 699).length },
-        { amount: 799, count: mockProducts.filter((p) => p.price < 799).length },
-        { amount: 899, count: mockProducts.filter((p) => p.price < 899).length },
+        { amount: 299, count: publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price < 299).length },
+        { amount: 399, count: publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price < 399).length },
+        { amount: 499, count: publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price < 499).length },
+        { amount: 599, count: publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price < 599).length },
+        { amount: 699, count: publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price < 699).length },
+        { amount: 799, count: publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price < 799).length },
+        { amount: 899, count: publicCatalog(mockProducts).filter((p) => p.price > 0 && p.price < 899).length },
       ];
 
       const budgetTiers: BudgetTierItem[] = budgetTiersRaw

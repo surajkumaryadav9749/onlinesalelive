@@ -3,7 +3,7 @@ import { connectToDatabase } from '@/lib/db';
 import { Category } from '@/models/Category';
 import { Product } from '@/models/Product';
 import { checkAdminAuth, errorResponse, successResponse, isValidId } from '@/lib/api-helpers';
-import { revalidateCatalog } from '@/lib/revalidate';
+import { revalidateCategory } from '@/lib/revalidate';
 
 import {
   validateCategoryImageFile,
@@ -46,6 +46,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const existing = await Category.findOne(query);
     if (!existing) return errorResponse('Category not found', 404);
+
+    const prevSlug = existing.slug;
+    const prevIsActive = existing.isActive;
 
     const contentType = (req.headers.get('content-type') || '').toLowerCase();
     let name: string | undefined;
@@ -184,7 +187,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (isActive !== undefined) existing.isActive = isActive;
 
     await existing.save();
-    revalidateCatalog(undefined, existing.slug);
+    revalidateCategory([prevSlug, existing.slug], prevSlug !== existing.slug || prevIsActive !== existing.isActive);
     return successResponse(existing);
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Failed to update category';
@@ -227,7 +230,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
       await deleteUploadedCategoryFile(imageToDelete, category._id.toString());
     }
 
-    revalidateCatalog(undefined, catSlug);
+    revalidateCategory(catSlug, true);
     return successResponse({ message: 'Category deleted successfully', id: category._id });
   } catch (err) {
     console.error('Error deleting category:', err instanceof Error ? err.message : err);

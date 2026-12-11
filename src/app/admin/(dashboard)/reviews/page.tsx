@@ -87,7 +87,7 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-6">
       <AdminHeader
-        title="Hands-On Reviews"
+        title="Editorial Reviews"
         subtitle={`Total Reviews: ${reviews.length}`}
         actionLabel="Write Review"
         actionHref="/admin/reviews/new"
@@ -167,10 +167,14 @@ export default function AdminReviewsPage() {
                       {rev.productName || '—'}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                        <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                        {rev.rating} / 5
-                      </span>
+                      {rev.rating > 0 ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                          <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                          {rev.rating} / 5
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-400">Unrated</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-xs text-slate-600">{rev.author}</td>
                     <td className="px-6 py-4">

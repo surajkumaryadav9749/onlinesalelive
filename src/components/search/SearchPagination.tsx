@@ -46,6 +46,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
       {hasPrev ? (
         <Link
           href={buildPageUrl(page - 1)}
+          prefetch={false}
           className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs"
           aria-label="Previous page"
         >
@@ -64,6 +65,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
         <>
           <Link
             href={buildPageUrl(1)}
+            prefetch={false}
             className="w-9 h-9 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs"
           >
             1
@@ -87,6 +89,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
           <Link
             key={p}
             href={buildPageUrl(p)}
+            prefetch={false}
             className="w-9 h-9 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs"
           >
             {p}
@@ -100,6 +103,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
           {endPage < totalPages - 1 && <span className="px-1 text-slate-400 text-xs">...</span>}
           <Link
             href={buildPageUrl(totalPages)}
+            prefetch={false}
             className="w-9 h-9 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs"
           >
             {totalPages}
@@ -111,6 +115,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
       {hasNext ? (
         <Link
           href={buildPageUrl(page + 1)}
+          prefetch={false}
           className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-colors shadow-2xs"
           aria-label="Next page"
         >

@@ -42,7 +42,7 @@ export default function AffiliateDisclosurePage() {
             How OnlineSaleLive Operates
           </h2>
           <p>
-            <strong>OnlineSaleLive (onlinesalelive.in)</strong> is an independent deal-discovery, price-comparison, and buyer-research website serving shoppers in India. Our mission is to help consumers find verified deals, compare prices across major stores, and make informed purchasing decisions without deceptive marketing or intrusive popup advertisements.
+            <strong>OnlineSaleLive (onlinesalelive.in)</strong> is an independent deal-discovery, product-comparison, and buyer-research website serving shoppers in India. Our mission is to help consumers discover curated deals, compare options across major stores, and make informed purchasing decisions without deceptive marketing or intrusive popup advertisements.
           </p>
         </section>
 
@@ -122,7 +122,7 @@ export default function AffiliateDisclosurePage() {
             Zero Extra Cost to the Consumer
           </h2>
           <p>
-            Clicking on any link on OnlineSaleLive — whether a standard link or an affiliate referral link — never increases the price you pay. In fact, our deals research is dedicated to highlighting discounts, coupons, and verified price drops so you pay the lowest available price.
+            Clicking on any link on OnlineSaleLive — whether a standard link or an affiliate referral link — never increases the price you pay. In fact, our deals research is dedicated to highlighting discounts, coupons, and verified price drops to help you compare purchase options.
           </p>
         </section>
 
@@ -131,7 +131,7 @@ export default function AffiliateDisclosurePage() {
             Editorial Independence & Integrity
           </h2>
           <p>
-            Our product selections, buying recommendations, pros and cons lists, and reviews are prepared independently by our editorial team based on product specifications, verified customer feedback, and comparative analysis. Merchants and brands cannot pay for favorable rankings, unearned scores, or deceptive endorsements.
+            Our product selections, buying recommendations, pros and cons lists, and reviews are prepared independently by our editorial team based on product specifications, available product information, and comparative analysis. Merchants and brands cannot pay for favorable rankings, unearned scores, or deceptive endorsements.
           </p>
         </section>
 

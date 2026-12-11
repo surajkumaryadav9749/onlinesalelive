@@ -53,7 +53,7 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
     title,
     description: query
       ? `Discover deals, guides, and reviews matching "${query}" across Amazon, Flipkart, Myntra, AJIO, and Meesho.`
-      : 'Search across thousands of verified deals, best prices, and buyer guides on OnlineSaleLive.',
+      : 'Search across curated deals, product information, and buyer guides on OnlineSaleLive.',
     // Robots: noindex, follow to prevent indexing arbitrary parameter combinations
     robots: {
       index: false,

@@ -1,3 +1,4 @@
+import { publicCatalog, formatCatalogPrice } from '@/lib/amazon-compliance';
 import type { Metadata } from 'next';
 import { Product, Guide, Review, BlogPost, Category, ComparisonItem } from '@/types';
 
@@ -65,8 +66,8 @@ export function generateOrganizationSchema() {
     '@type': 'Organization',
     name: 'OnlineSaleLive',
     url: baseUrl,
-    logo: `${baseUrl}/images/onlinesalelive-logo.png`,
-    description: 'Independent Indian online shopping discovery, verified deals, and multi-store price comparisons.',
+    logo: `${baseUrl}/images/onlinesalelive-logo.svg`,
+    description: 'Independent Indian online shopping discovery, curated deals, and multi-store product comparisons.',
   };
 }
 
@@ -101,6 +102,7 @@ export function generateBreadcrumbSchema(items: { label: string; href?: string }
  * Product schema with accurate visible Offers
  */
 export function generateProductSchema(product: Product) {
+  product = publicCatalog(product);
   const baseUrl = getBaseUrl();
   const productUrl = `${baseUrl}/product/${product.slug}`;
 
@@ -148,14 +150,6 @@ export function generateProductSchema(product: Product) {
       offerCount: validOffers.length,
       offers: validOffers,
     };
-  } else if (product.price > 0) {
-    schema.offers = {
-      '@type': 'Offer',
-      price: product.price,
-      priceCurrency: 'INR',
-      availability: 'https://schema.org/InStock',
-      url: productUrl,
-    };
   }
 
   return schema;
@@ -193,7 +187,7 @@ export function generateArticleSchema(params: {
       url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${baseUrl}/images/onlinesalelive-logo.png`,
+        url: `${baseUrl}/images/onlinesalelive-logo.svg`,
       },
     },
   };
@@ -207,7 +201,7 @@ export function createProductMetadata(product: Product): Metadata {
   const title = `${product.name} — Price, Deals & Offers | OnlineSaleLive`;
   const description = product.description
     ? `${product.description.slice(0, 140)}... Compare prices across Amazon, Flipkart, Myntra, and more on OnlineSaleLive.`
-    : `Compare prices for ${product.name} across Amazon, Flipkart, Myntra, AJIO, and Meesho. Starting at ₹${product.price.toLocaleString('en-IN')}.`;
+    : `Compare prices for ${product.name} across Amazon, Flipkart, Myntra, AJIO, and Meesho. Starting at ${formatCatalogPrice(product.price)}.`;
 
   return {
     title,

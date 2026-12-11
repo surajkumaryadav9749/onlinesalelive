@@ -76,7 +76,7 @@ export default function PrivacyPolicyPage() {
             4. Newsletter & Voluntary Communications
           </h2>
           <p>
-            If you voluntarily provide your email address to receive deal alerts or submit an inquiry through our contact form, we use your address solely to respond to your request or dispatch the requested deal updates. We do not sell or trade your email address to spam syndicates.
+            The newsletter form currently handles your interest in browser memory only; it does not save an email subscription or send alerts. The contact form prepares an email in your mail application. If you send it, we use the details to respond. Amazon price tracking and alerts are not offered.
           </p>
         </section>
 

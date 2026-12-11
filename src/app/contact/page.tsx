@@ -16,6 +16,9 @@ export default function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.name && formData.email && formData.message) {
+      const subject = encodeURIComponent(formData.subject || 'Website inquiry');
+      const body = encodeURIComponent(`${formData.name} <${formData.email}>\n\n${formData.message}`);
+      window.location.href = `mailto:contact@onlinesalelive.in?subject=${subject}&body=${body}`;
       setSubmitted(true);
     }
   };
@@ -95,10 +98,10 @@ export default function ContactPage() {
                 <CheckCircle2 size={32} />
               </div>
               <h3 className="text-xl font-bold text-slate-900">
-                Message Received!
+                Email Draft Prepared
               </h3>
               <p className="text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
-                Thank you for reaching out. A member of our research desk will review your inquiry and follow up shortly.
+                Please send the draft from your email application to complete your inquiry. If it did not open, email contact@onlinesalelive.in directly.
               </p>
               <button
                 type="button"

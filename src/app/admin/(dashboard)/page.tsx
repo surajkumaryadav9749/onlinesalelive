@@ -403,7 +403,7 @@ export default async function AdminDashboardPage() {
             </div>
           ) : (
             <div className="py-12 text-center text-slate-400 text-xs">
-              No affiliate click events logged yet. Outbound clicks via /go routes will appear here in real time.
+              No affiliate click events logged yet. Outbound clicks via /go routes will appear here as they are logged.
             </div>
           )}
         </div>

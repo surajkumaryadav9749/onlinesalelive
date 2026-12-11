@@ -1,9 +1,10 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Deal } from '@/models/Deal';
 import { Product } from '@/models/Product';
 import { checkAdminAuth, errorResponse, successResponse, isValidId } from '@/lib/api-helpers';
-import { revalidateCatalog } from '@/lib/revalidate';
+import { revalidateDeal } from '@/lib/revalidate';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -19,7 +20,8 @@ export async function GET(req: NextRequest, { params }: Params) {
     const deal = await Deal.findOne(query).populate('product').lean();
 
     if (!deal) return errorResponse('Deal not found', 404);
-    return successResponse(deal);
+    const { session } = await checkAdminAuth();
+    return successResponse(session ? deal : publicCatalog(deal));
   } catch (err) {
     console.error('Error fetching deal:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch deal', 500);
@@ -40,6 +42,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const query = isValidId(id) ? { _id: id } : { slug: id.toLowerCase() };
     const existing = await Deal.findOne(query);
     if (!existing) return errorResponse('Deal not found', 404);
+
+    const prevProductSlug = existing.productSlug;
 
     if (body.slug && body.slug !== existing.slug) {
       const normalizedSlug = String(body.slug).trim().toLowerCase();
@@ -82,7 +86,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.isActive !== undefined) existing.isActive = Boolean(body.isActive);
 
     await existing.save();
-    revalidateCatalog(existing.productSlug);
+    revalidateDeal([prevProductSlug, existing.productSlug]);
     return successResponse(existing);
   } catch (err) {
     console.error('Error updating deal:', err instanceof Error ? err.message : err);
@@ -105,7 +109,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
 
     const prodSlug = deal.productSlug;
     await Deal.deleteOne({ _id: deal._id });
-    revalidateCatalog(prodSlug);
+    revalidateDeal(prodSlug);
     return successResponse({ message: 'Deal deleted successfully', id: deal._id });
   } catch (err) {
     console.error('Error deleting deal:', err instanceof Error ? err.message : err);

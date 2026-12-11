@@ -1,3 +1,4 @@
+import { publicCatalog } from '@/lib/amazon-compliance';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import { Review } from '@/models/Review';
@@ -10,16 +11,48 @@ export async function GET(req: NextRequest) {
     const conn = await connectToDatabase();
     if (!conn) return errorResponse('Database connection failed', 503);
 
+    const { session } = await checkAdminAuth();
     const { searchParams } = new URL(req.url);
     const all = searchParams.get('all') === 'true';
 
-    const filter: Record<string, unknown> = all ? {} : { isPublished: true };
+    const filter: Record<string, unknown> = all && session ? {} : { isPublished: true };
     const reviews = await Review.find(filter)
-      .populate('product', 'name slug price originalPrice image discountPercent')
+      .populate('product', 'name slug price originalPrice image discountPercent marketplaces')
       .sort({ publishedAt: -1 })
       .lean();
 
-    return successResponse(reviews);
+    if (session) {
+      return successResponse(reviews);
+    }
+
+    const missingSlugs = reviews
+      .filter((r) => !r.product && r.productSlug)
+      .map((r) => String(r.productSlug).trim().toLowerCase());
+
+    let productBySlug = new Map<string, { marketplaces?: unknown[] }>();
+    if (missingSlugs.length > 0) {
+      const linkedProducts = await Product.find(
+        { slug: { $in: missingSlugs } },
+        { slug: 1, marketplaces: 1 }
+      ).lean();
+      productBySlug = new Map(
+        linkedProducts.map((p) => [String(p.slug).toLowerCase(), { marketplaces: p.marketplaces }])
+      );
+    }
+
+    const sanitized = reviews.map((r) => {
+      if (!r.product && r.productSlug) {
+        const linked = productBySlug.get(String(r.productSlug).trim().toLowerCase());
+        if (linked) {
+          const withProd = publicCatalog({ ...r, product: linked });
+          delete (withProd as Record<string, unknown>).product;
+          return withProd;
+        }
+      }
+      return publicCatalog(r);
+    });
+
+    return successResponse(sanitized);
   } catch (err) {
     console.error('Error fetching reviews:', err instanceof Error ? err.message : err);
     return errorResponse('Failed to fetch reviews', 500);
@@ -91,7 +124,7 @@ export async function POST(req: NextRequest) {
       productSlug: prodSlug,
       productName: prodName,
       image: image || '',
-      rating: rating ? Number(rating) : 4.5,
+      rating: rating !== undefined && rating !== null && rating !== '' ? Number(rating) : 0,
       verdict: verdict || '',
       pros: Array.isArray(pros) ? pros : [],
       cons: Array.isArray(cons) ? cons : [],

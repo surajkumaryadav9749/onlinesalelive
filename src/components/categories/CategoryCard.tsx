@@ -36,6 +36,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
   return (
     <Link
       href={`/category/${category.slug}`}
+      prefetch={false}
       className="group relative bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-md hover:border-orange-300 transition-all duration-200 flex flex-col justify-between overflow-hidden"
     >
       <div className="flex items-start justify-between">

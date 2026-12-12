@@ -66,7 +66,7 @@ export function generateOrganizationSchema() {
     '@type': 'Organization',
     name: 'OnlineSaleLive',
     url: baseUrl,
-    logo: `${baseUrl}/images/onlinesalelive-logo.svg`,
+    logo: `${baseUrl}/images/onlinesalelive-logo.png`,
     description: 'Independent Indian online shopping discovery, curated deals, and multi-store product comparisons.',
   };
 }
@@ -187,7 +187,7 @@ export function generateArticleSchema(params: {
       url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${baseUrl}/images/onlinesalelive-logo.svg`,
+        url: `${baseUrl}/images/onlinesalelive-logo.png`,
       },
     },
   };

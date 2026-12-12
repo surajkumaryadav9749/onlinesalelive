@@ -63,7 +63,7 @@ export const Logo: React.FC<LogoProps> = ({
   const logoMark = (
     <div className={containerClasses}>
       <Image
-        src="/images/onlinesalelive-logo.svg"
+        src="/images/onlinesalelive-logo.png"
         alt="OnlineSaleLive"
         width={currentSize.imgSize}
         height={currentSize.imgSize}

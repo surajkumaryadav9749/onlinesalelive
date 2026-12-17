@@ -1825,25 +1825,60 @@ export async function getActiveHeroBanners(limit: number = 5): Promise<HeroBanne
       return banners.map((b: {
         _id: { toString(): string };
         title: string;
-        imageUrl: string;
+        mediaType?: 'image' | 'video';
+        imageUrl?: string;
         mobileImageUrl?: string;
+        desktopVideoUrl?: string;
+        mobileVideoUrl?: string;
+        desktopPosterUrl?: string;
+        mobilePosterUrl?: string;
+        maxVideoDurationSeconds?: number;
         linkUrl?: string;
+        overlayEnabled?: boolean;
+        overlaySubheading?: string;
+        overlayHeading?: string;
+        discountText?: string;
+        overlayDescription?: string;
+        ctaText?: string;
+        ctaUrl?: string;
+        textAlignment?: 'left' | 'center' | 'right';
+        textColor?: string;
         isActive?: boolean;
         displayOrder?: number;
         createdAt?: Date | string;
         updatedAt?: Date | string;
-      }) => ({
-        id: b._id.toString(),
-        _id: b._id.toString(),
-        title: b.title,
-        imageUrl: b.imageUrl,
-        mobileImageUrl: b.mobileImageUrl || '',
-        linkUrl: b.linkUrl || '',
-        isActive: Boolean(b.isActive),
-        displayOrder: b.displayOrder ?? 0,
-        createdAt: b.createdAt ? new Date(b.createdAt).toISOString() : undefined,
-        updatedAt: b.updatedAt ? new Date(b.updatedAt).toISOString() : undefined,
-      }));
+      }) => {
+        const mediaType = b.mediaType === 'video' ? 'video' : 'image';
+        const desktopPosterUrl = b.desktopPosterUrl || (mediaType === 'video' ? b.imageUrl || '' : '');
+        const mobilePosterUrl = b.mobilePosterUrl || (mediaType === 'video' ? b.mobileImageUrl || '' : '');
+        return publicCatalog({
+          id: b._id.toString(),
+          _id: b._id.toString(),
+          title: b.title,
+          mediaType,
+          imageUrl: b.imageUrl || '',
+          mobileImageUrl: b.mobileImageUrl || '',
+          desktopVideoUrl: b.desktopVideoUrl || '',
+          mobileVideoUrl: b.mobileVideoUrl || '',
+          desktopPosterUrl,
+          mobilePosterUrl,
+          maxVideoDurationSeconds: b.maxVideoDurationSeconds ?? 30,
+          linkUrl: b.linkUrl || '',
+          overlayEnabled: Boolean(b.overlayEnabled),
+          overlaySubheading: b.overlaySubheading || '',
+          overlayHeading: b.overlayHeading || '',
+          discountText: b.discountText || '',
+          overlayDescription: b.overlayDescription || '',
+          ctaText: b.ctaText || '',
+          ctaUrl: b.ctaUrl || '',
+          textAlignment: b.textAlignment === 'center' || b.textAlignment === 'right' ? b.textAlignment : 'left',
+          textColor: b.textColor || '#ffffff',
+          isActive: Boolean(b.isActive),
+          displayOrder: b.displayOrder ?? 0,
+          createdAt: b.createdAt ? new Date(b.createdAt).toISOString() : undefined,
+          updatedAt: b.updatedAt ? new Date(b.updatedAt).toISOString() : undefined,
+        });
+      });
     },
     () => []
   );

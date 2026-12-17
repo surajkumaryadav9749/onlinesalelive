@@ -71,7 +71,8 @@ body {
   padding: 0;
 }
 
-.hero-banner-image {
+.hero-banner-image,
+.hero-banner-video {
   object-fit: cover;
   object-position: center center !important;
   width: 100%;
@@ -90,7 +91,8 @@ body {
     max-height: calc(100svh - var(--actual-header-height, 136px));
   }
 
-  .hero-banner-image {
+  .hero-banner-image,
+  .hero-banner-video {
     object-fit: cover;
     object-position: center center !important;
   }

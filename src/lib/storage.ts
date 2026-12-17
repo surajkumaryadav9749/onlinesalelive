@@ -140,7 +140,14 @@ export async function deleteFileFromStorage(
 
     if (folder === 'banners') {
       const query: Record<string, unknown> = {
-        $or: [{ imageUrl: normalizedUrl }, { mobileImageUrl: normalizedUrl }],
+        $or: [
+          { imageUrl: normalizedUrl },
+          { mobileImageUrl: normalizedUrl },
+          { desktopVideoUrl: normalizedUrl },
+          { mobileVideoUrl: normalizedUrl },
+          { desktopPosterUrl: normalizedUrl },
+          { mobilePosterUrl: normalizedUrl },
+        ],
       };
       if (excludeId) query._id = { $ne: excludeId };
       const count = await HeroBanner.countDocuments(query);
@@ -177,7 +184,14 @@ export async function deleteFileFromStorage(
 
     if (folder === 'banners') {
       const query: Record<string, unknown> = {
-        $or: [{ imageUrl: normalizedUrl }, { mobileImageUrl: normalizedUrl }],
+        $or: [
+          { imageUrl: normalizedUrl },
+          { mobileImageUrl: normalizedUrl },
+          { desktopVideoUrl: normalizedUrl },
+          { mobileVideoUrl: normalizedUrl },
+          { desktopPosterUrl: normalizedUrl },
+          { mobilePosterUrl: normalizedUrl },
+        ],
       };
       if (excludeId) query._id = { $ne: excludeId };
       const count = await HeroBanner.countDocuments(query);

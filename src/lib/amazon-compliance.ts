@@ -67,7 +67,7 @@ export function publicCatalog<T>(value: T): T {
       };
     }
   }
-  for (const key of ['image', 'imageUrl', 'mobileImageUrl']) {
+  for (const key of ['image', 'imageUrl', 'mobileImageUrl', 'desktopPosterUrl', 'mobilePosterUrl']) {
     if (typeof result[key] === 'string' && isAmazonImage(result[key] as string)) result[key] = PRODUCT_PLACEHOLDER;
   }
   if (Array.isArray(raw.images)) result.images = (result.images as string[]).map((src) => isAmazonImage(src) ? PRODUCT_PLACEHOLDER : src);

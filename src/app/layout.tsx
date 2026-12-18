@@ -1,4 +1,4 @@
-import { AffiliateNotice } from '@/components/ui/AffiliateNotice';
+import { TopAffiliateNotice } from '@/components/ui/TopAffiliateNotice';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
@@ -79,7 +79,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Navbar />
-        <main className="flex-1 w-full"><div className="max-w-7xl mx-auto px-4 py-3"><AffiliateNotice /></div>{children}</main>
+        <main className="flex-1 w-full"><TopAffiliateNotice />{children}</main>
         <Footer />
       </body>
     </html>

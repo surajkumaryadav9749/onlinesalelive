@@ -20,6 +20,7 @@ import { HeroBackgroundCarousel } from '@/components/home/HeroBackgroundCarousel
 import { HomeDiscountDiscovery } from '@/components/home/HomeDiscountDiscovery';
 import { HomeDealsBudgetCategories } from '@/components/home/HomeDealsBudgetCategories';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { AffiliateNotice } from '@/components/ui/AffiliateNotice';
 import { ProductCard } from '@/components/products/ProductCard';
 import { DealCard } from '@/components/deals/DealCard';
 import { CategoryCard } from '@/components/categories/CategoryCard';
@@ -140,6 +141,9 @@ export default async function HomePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6 space-y-8 sm:space-y-12">
         {/* NEW SECTION: Shop by Deals, Budget & Categories */}
         <HomeDealsBudgetCategories data={discoveryData} />
+
+        {/* Affiliate disclosure immediately before homepage deal and product recommendations */}
+        <AffiliateNotice />
 
         {/* Live Deals Catalog Updating State (when DB collections are empty) */}
         {!hasAnyCatalogContent && (

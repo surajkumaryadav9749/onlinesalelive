@@ -3,17 +3,20 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Pause, Play, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { HeroBanner } from '@/types';
 
 interface HeroBackgroundCarouselProps {
   banners: HeroBanner[];
+  isPaused?: boolean;
 }
 
-export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ banners }) => {
+export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({
+  banners,
+  isPaused = false,
+}) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
-  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [videoErrors, setVideoErrors] = useState<Record<string, boolean>>({});
@@ -95,7 +98,7 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
   useEffect(() => {
     Object.entries(videoRefs.current).forEach(([key, videoEl]) => {
       if (!videoEl) return;
-      if (key === activeKey && activeIsVideo && !isManuallyPaused && !prefersReducedMotion) {
+      if (key === activeKey && activeIsVideo && !isPaused && !prefersReducedMotion) {
         if (hasInteracted) {
           try {
             videoEl.currentTime = 0;
@@ -106,20 +109,20 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
         const playPromise = videoEl.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(() => {
-            // Browser blocked autoplay; poster remains visible until user presses Play
+            // Browser blocked autoplay; poster remains visible until resumed
           });
         }
       } else {
         videoEl.pause();
       }
     });
-  }, [activeKey, activeIsVideo, isManuallyPaused, prefersReducedMotion, hasInteracted, isDesktopViewport]);
+  }, [activeKey, activeIsVideo, isPaused, prefersReducedMotion, hasInteracted, isDesktopViewport]);
 
   // Slide advancement timing:
   // - Image slides use 6.5s interval
   // - Video slides rely on onEnded, guarded by configurable maxVideoDurationSeconds fallback
   useEffect(() => {
-    if (bannerCount <= 1 || isManuallyPaused || prefersReducedMotion) return;
+    if (bannerCount <= 1 || isPaused || prefersReducedMotion) return;
 
     if (activeIsVideo) {
       const maxSeconds = activeBanner?.maxVideoDurationSeconds ?? 30;
@@ -135,7 +138,7 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
       nextSlide();
     }, 6500);
     return () => clearInterval(timer);
-  }, [bannerCount, activeIsVideo, activeBanner?.maxVideoDurationSeconds, isHoverPaused, isManuallyPaused, prefersReducedMotion, nextSlide, safeIndex]);
+  }, [bannerCount, activeIsVideo, activeBanner?.maxVideoDurationSeconds, isHoverPaused, isPaused, prefersReducedMotion, nextSlide, safeIndex]);
 
   // Pause image auto-advance on desktop hover
   useEffect(() => {
@@ -168,29 +171,10 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
     setTouchStartX(null);
   };
 
-  const toggleManualPlayPause = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const nextPaused = !isManuallyPaused;
-    setIsManuallyPaused(nextPaused);
-
-    const activeVideo = videoRefs.current[activeKey];
-    if (activeVideo && activeIsVideo) {
-      if (nextPaused) {
-        activeVideo.pause();
-      } else {
-        const playPromise = activeVideo.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {});
-        }
-      }
-    }
-  };
-
   // Zero-banner fallback
   if (bannerCount === 0) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-linear-to-r from-orange-500/10 via-amber-500/10 to-red-500/10 border-b border-slate-200">
+      <div className="w-full h-full flex items-center justify-center bg-linear-to-r from-orange-500/10 via-amber-500/10 to-red-500/10">
         <div className="text-center p-6 space-y-2">
           <p className="text-sm sm:text-base font-bold text-slate-800">
             India&apos;s Smart Shopping &amp; Live Deals Engine
@@ -204,7 +188,6 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
   }
 
   const hasBackgroundLink = Boolean(activeBanner?.linkUrl && activeBanner.linkUrl.trim() !== '');
-  const showPlayPauseControl = activeIsVideo || bannerCount > 1;
 
   return (
     <div
@@ -325,13 +308,14 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
                 poster={
                   (isDesktopViewport === false ? mobileImgSrc : desktopImgSrc) || undefined
                 }
-                autoPlay={isActive && !isManuallyPaused}
+                autoPlay={isActive && !isPaused}
                 muted
                 playsInline
                 loop={bannerCount === 1}
                 preload={isActive ? 'auto' : 'none'}
                 controls={false}
                 disablePictureInPicture
+                disableRemotePlayback
                 onCanPlay={() =>
                   setVideoReady((prev) => (prev[bannerKey] ? prev : { ...prev, [bannerKey]: true }))
                 }
@@ -339,14 +323,14 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
                   setVideoReady((prev) => (prev[bannerKey] ? prev : { ...prev, [bannerKey]: true }))
                 }
                 onEnded={() => {
-                  if (isActive && bannerCount > 1 && !isManuallyPaused) {
+                  if (isActive && bannerCount > 1 && !isPaused) {
                     nextSlide();
                   }
                 }}
                 onError={() => {
                   setVideoErrors((prev) => ({ ...prev, [bannerKey]: true }));
                 }}
-                className={`absolute inset-0 w-full h-full hero-banner-video transition-opacity duration-500 ${
+                className={`absolute inset-0 w-full h-full hero-banner-video pointer-events-none transition-opacity duration-500 ${
                   isVideoLoaded || !desktopImgSrc ? 'opacity-100' : 'opacity-0'
                 }`}
                 aria-label={banner.title || 'Promotional hero video'}
@@ -423,23 +407,9 @@ export const HeroBackgroundCarousel: React.FC<HeroBackgroundCarouselProps> = ({ 
       {hasBackgroundLink && (
         <Link
           href={activeBanner.linkUrl!}
-          className="absolute inset-0 z-20 cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+          className="absolute inset-0 z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500/50"
           aria-label={`View offer: ${activeBanner.title}`}
         />
-      )}
-
-      {/* Minimal Accessible Pause / Play Toggle */}
-      {showPlayPauseControl && (
-        <button
-          type="button"
-          onClick={toggleManualPlayPause}
-          className="absolute bottom-3 right-3 z-30 w-8 h-8 rounded-full bg-slate-900/65 hover:bg-slate-900/90 text-white flex items-center justify-center backdrop-blur-xs transition-all cursor-pointer shadow-sm"
-          aria-label={isManuallyPaused ? 'Play promotional hero' : 'Pause promotional hero'}
-          aria-pressed={isManuallyPaused}
-          title={isManuallyPaused ? 'Play' : 'Pause'}
-        >
-          {isManuallyPaused ? <Play size={14} className="ml-0.5 fill-white" /> : <Pause size={14} />}
-        </button>
       )}
 
       {/* Carousel Navigation Arrows (hidden if only 1 active banner) */}

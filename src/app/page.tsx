@@ -16,7 +16,7 @@ import {
   getActiveHeroBanners,
   getHomepageDiscoveryData,
 } from '@/lib/data-service';
-import { HeroBackgroundCarousel } from '@/components/home/HeroBackgroundCarousel';
+import { HeroSection } from '@/components/home/HeroSection';
 import { HomeDiscountDiscovery } from '@/components/home/HomeDiscountDiscovery';
 import { HomeDealsBudgetCategories } from '@/components/home/HomeDealsBudgetCategories';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -127,18 +127,9 @@ export default async function HomePage() {
   return (
     <div className="pb-16">
       {/* 1. HERO SECTION */}
-      <section
-        className="relative w-full overflow-hidden border-b border-slate-200 hero-section-container flex items-center justify-center p-0 m-0 bg-slate-900"
-        aria-label="Promotional Offers and Banners"
-      >
-        <h1 className="sr-only">
-          Find the Best Deals, Sales &amp; Discounts in India — OnlineSaleLive
-        </h1>
-        {/* Dynamic Banner Carousel (Displays only the uploaded banner image) */}
-        <HeroBackgroundCarousel banners={heroBanners} />
-      </section>
+      <HeroSection banners={heroBanners} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6 space-y-8 sm:space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3 sm:mt-4 space-y-8 sm:space-y-12">
         {/* NEW SECTION: Shop by Deals, Budget & Categories */}
         <HomeDealsBudgetCategories data={discoveryData} />
 

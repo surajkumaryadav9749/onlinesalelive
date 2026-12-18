@@ -5,6 +5,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { HeroBanner } from '../src/models/HeroBanner';
 import { HeroBackgroundCarousel } from '../src/components/home/HeroBackgroundCarousel';
+import { HeroSection } from '../src/components/home/HeroSection';
 import {
   validateBannerImageFile,
   validateBannerVideoFile,
@@ -240,30 +241,44 @@ async function main() {
     assert.equal(mockExisting.overlayEnabled, false);
 
     // 5. Carousel SSR rendering verification
-    // 5a. Single active video slide: continuous loop, no arrows/dots, no overlay when disabled, Pause/Play control present
+    // 5a. Single active video slide inside HeroBackgroundCarousel: continuous loop, no arrows/dots, no overlay when disabled, NO in-banner playback controls
+    const singleVideoBanner = {
+      id: 'vid-1',
+      title: 'Single Video Campaign',
+      mediaType: 'video' as const,
+      imageUrl: '/uploads/banners/poster.webp',
+      desktopVideoUrl: 'https://cdn.example.com/hero.mp4',
+      desktopPosterUrl: '/uploads/banners/poster.webp',
+      overlayEnabled: false,
+      overlayHeading: 'Should Not Appear',
+      isActive: true,
+    };
     const singleVideoMarkup = renderToStaticMarkup(
       React.createElement(HeroBackgroundCarousel, {
-        banners: [
-          {
-            id: 'vid-1',
-            title: 'Single Video Campaign',
-            mediaType: 'video',
-            imageUrl: '/uploads/banners/poster.webp',
-            desktopVideoUrl: 'https://cdn.example.com/hero.mp4',
-            desktopPosterUrl: '/uploads/banners/poster.webp',
-            overlayEnabled: false,
-            overlayHeading: 'Should Not Appear',
-            isActive: true,
-          },
-        ],
+        banners: [singleVideoBanner],
       })
     );
     assert.ok(singleVideoMarkup.includes('<video'), 'Single video slide renders native <video>');
     assert.ok(singleVideoMarkup.includes('loop=""') || singleVideoMarkup.includes('loop'), 'Single video loops seamlessly');
+    assert.ok(singleVideoMarkup.includes('muted'), 'Video must remain muted');
+    assert.ok(singleVideoMarkup.includes('playsInline') || singleVideoMarkup.includes('playsinline'), 'Video must preserve playsInline');
     assert.ok(!singleVideoMarkup.includes('controls=""') && !singleVideoMarkup.includes('controls='), 'Default video controls omitted');
+    assert.ok(!singleVideoMarkup.includes('<button'), 'No playback/control buttons rendered inside single-slide hero banner');
     assert.ok(!singleVideoMarkup.includes('Should Not Appear'), 'Hidden overlay text must not render');
     assert.ok(!singleVideoMarkup.includes('Next promotional banner'), 'Arrows hidden when only 1 active banner exists');
-    assert.ok(singleVideoMarkup.includes('Pause promotional hero'), 'Minimal accessible Pause button rendered');
+
+    // 5a-ii. HeroSection places unobtrusive accessible pause/resume button strictly OUTSIDE the borderless <section>
+    const heroSectionMarkup = renderToStaticMarkup(
+      React.createElement(HeroSection, {
+        banners: [singleVideoBanner],
+      })
+    );
+    const sectionEndIdx = heroSectionMarkup.indexOf('</section>');
+    const pauseBtnIdx = heroSectionMarkup.indexOf('Pause hero video playback');
+    assert.ok(sectionEndIdx !== -1, 'HeroSection renders <section>');
+    assert.ok(pauseBtnIdx > sectionEndIdx, 'Accessible pause/resume control sits outside hero <section>');
+    assert.ok(!heroSectionMarkup.slice(0, sectionEndIdx).includes('<button'), 'No playback buttons inside hero <section>');
+    assert.ok(!heroSectionMarkup.slice(0, sectionEndIdx).includes('border-slate-200'), 'Hero <section> has no decorative border classes');
 
     // 5b. Mixed multi-slide with overlay enabled: renders arrows, dots, overlay heading & sibling CTA link
     const mixedOverlayMarkup = renderToStaticMarkup(

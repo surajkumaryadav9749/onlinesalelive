@@ -1,3 +1,5 @@
+import { MARKETPLACE_CONFIGS, isAllowedMarketplaceUrl } from '@/lib/marketplaces';
+
 /** Public presentation only. Never write these redacted values back to MongoDB. */
 export const AMAZON_DISCLOSURE = 'As an Amazon Associate I earn from qualifying purchases.';
 export const PRODUCT_PLACEHOLDER = '/images/product-placeholder.svg';
@@ -32,14 +34,40 @@ export function publicCatalog<T>(value: T): T {
     hasAmazonOffer(raw.product as Record<string, unknown>);
   const amazon = hasAmazonOffer(raw) || linkedProductAmazon;
   if (amazon) {
+    const allowActiveAmazonLink =
+      MARKETPLACE_CONFIGS.Amazon.isEnabled && MARKETPLACE_CONFIGS.Amazon.affiliateEnabled;
+    const isAmazonOffer = raw.name === 'Amazon' && !('marketplaces' in raw);
+    const isAmazonDeal = raw.marketplace === 'Amazon';
+
     if ('price' in raw) result.price = raw.name === 'Amazon' ? null : 0;
     if ('currentPrice' in raw) result.currentPrice = 0;
     if ('inStock' in raw && raw.name === 'Amazon') result.inStock = undefined;
-    if ('isActive' in raw && raw.name === 'Amazon') result.isActive = false;
-    if ('isAffiliate' in raw && (raw.name === 'Amazon' || raw.marketplace === 'Amazon')) result.isAffiliate = false;
-    if ('url' in raw && raw.name === 'Amazon') result.url = '#';
-    if ('marketplaceUrl' in raw && raw.marketplace === 'Amazon') result.marketplaceUrl = '#';
-    if ('affiliateUrl' in raw && (raw.name === 'Amazon' || raw.marketplace === 'Amazon')) result.affiliateUrl = '';
+
+    if (!allowActiveAmazonLink) {
+      if ('isActive' in raw && raw.name === 'Amazon') result.isActive = false;
+      if ('isAffiliate' in raw && (raw.name === 'Amazon' || isAmazonDeal)) result.isAffiliate = false;
+      if ('url' in raw && raw.name === 'Amazon') result.url = '#';
+      if ('marketplaceUrl' in raw && isAmazonDeal) result.marketplaceUrl = '#';
+      if ('affiliateUrl' in raw && (raw.name === 'Amazon' || isAmazonDeal)) result.affiliateUrl = '';
+    } else if (isAmazonOffer || isAmazonDeal) {
+      if ('url' in raw && isAmazonOffer) result.url = '#';
+      if ('marketplaceUrl' in raw && isAmazonDeal) result.marketplaceUrl = '#';
+      const rawAffiliateUrl = typeof raw.affiliateUrl === 'string' ? raw.affiliateUrl.trim() : '';
+      const isEntryEnabled = raw.isActive !== false && raw.isAffiliate === true;
+      const validAffiliateUrl =
+        isEntryEnabled &&
+        rawAffiliateUrl &&
+        rawAffiliateUrl !== '#' &&
+        isAllowedMarketplaceUrl('Amazon', rawAffiliateUrl)
+          ? rawAffiliateUrl
+          : '';
+      if ('affiliateUrl' in raw) result.affiliateUrl = validAffiliateUrl;
+      if (!validAffiliateUrl) {
+        if ('isActive' in raw && isAmazonOffer) result.isActive = false;
+        if ('isAffiliate' in raw) result.isAffiliate = false;
+      }
+    }
+
     if ('originalPrice' in raw) result.originalPrice = 0;
     if ('discountPercent' in raw) result.discountPercent = 0;
     if ('rating' in raw) result.rating = 0;

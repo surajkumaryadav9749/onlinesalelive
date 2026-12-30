@@ -322,16 +322,27 @@ async function main() {
     assert.equal(pubAmz.price, 0);
     assert.equal(pubAmz.rating, 0);
     assert.equal(pubAmz.image, PRODUCT_PLACEHOLDER);
+    assert.equal(pubAmz.marketplaces[0].price, null);
+    assert.equal(pubAmz.marketplaces[0].originalPrice, 0);
+    assert.equal(pubAmz.marketplaces[0].inStock, undefined);
     assert.equal(pubAmz.marketplaces[0].url, '#');
-    assert.equal(pubAmz.marketplaces[0].affiliateUrl, '');
-    assert.equal(pubAmz.marketplaces[0].isActive, false);
+    assert.equal(pubAmz.marketplaces[0].affiliateUrl, 'https://link.amazon/oldtag');
+    assert.equal(pubAmz.marketplaces[0].isActive, true);
     assert.equal(pubAmz.marketplaces[0].externalProductId, 'B0TESTAMZ01');
+
+    const disabledOfferSanitized = publicCatalog({
+      ...amazonProduct,
+      marketplaces: [{ ...amazonProduct.marketplaces[0], isAffiliate: false, affiliateUrl: '' }],
+    });
+    assert.equal(disabledOfferSanitized.marketplaces[0].isActive, false);
+    assert.equal(disabledOfferSanitized.marketplaces[0].affiliateUrl, '');
 
     const pubMixRes = await getProductById(new NextRequest('https://www.onlinesalelive.in/api/products/mixed-store-shoes'), { params: Promise.resolve({ id: 'mixed-store-shoes' }) });
     const pubMix = (await pubMixRes.json()).data;
     assert.equal(pubMix.price, 0, 'Mixed product aggregate price suppressed');
     assert.equal(pubMix.image, PRODUCT_PLACEHOLDER, 'Mixed product aggregate image suppressed');
-    assert.equal(pubMix.marketplaces[0].isActive, false, 'Amazon offer disabled');
+    assert.equal(pubMix.marketplaces[0].price, null, 'Amazon offer price suppressed');
+    assert.equal(pubMix.marketplaces[0].inStock, undefined, 'Amazon offer stock suppressed');
     assert.equal(pubMix.marketplaces[1].price, 2364, 'Flipkart offer preserved on mixed product');
     assert.equal(pubMix.marketplaces[1].affiliateUrl, 'https://fkrt.it/fkmix');
 

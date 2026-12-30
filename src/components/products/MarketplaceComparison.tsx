@@ -23,7 +23,7 @@ const priorityMap: Record<MarketplaceName, number> = {
 const getButtonClasses = (name: MarketplaceName, isLowest: boolean) => {
   switch (name) {
     case 'Amazon':
-      return 'bg-[#FF9900] hover:bg-[#E88B00] active:bg-[#D47E00] text-slate-950 font-extrabold shadow-sm hover:shadow shadow-amber-500/20';
+      return 'bg-[#FF9900] hover:bg-[#E88B00] active:bg-[#D47E00] text-slate-950 font-bold shadow-sm hover:shadow shadow-amber-500/20';
     case 'Flipkart':
       return 'bg-[#2874F0] hover:bg-[#1E62D0] active:bg-[#1853B4] text-white font-bold shadow-sm hover:shadow shadow-blue-500/20';
     case 'Myntra':
@@ -39,18 +39,30 @@ const getButtonClasses = (name: MarketplaceName, isLowest: boolean) => {
   }
 };
 
+function getValidAmazonAffiliateUrl(offer: MarketplaceOffer): string | null {
+  if (!MARKETPLACE_CONFIGS.Amazon.isEnabled || !MARKETPLACE_CONFIGS.Amazon.affiliateEnabled) {
+    return null;
+  }
+  if (offer.isActive === false || !offer.isAffiliate) {
+    return null;
+  }
+  const affiliateUrl = typeof offer.affiliateUrl === 'string' ? offer.affiliateUrl.trim() : '';
+  if (!affiliateUrl || affiliateUrl === '#') {
+    return null;
+  }
+  return isAllowedMarketplaceUrl('Amazon', affiliateUrl) ? affiliateUrl : null;
+}
+
 export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
   marketplaces,
   productSlug,
 }) => {
-  // 1. Only display valid active marketplace offers with a valid numeric price > 0
+  // 1. Only display valid active marketplace offers (Amazon requires enabled site/entry + valid affiliate URL; other stores require valid numeric price > 0)
   const validOffers = publicCatalog(marketplaces || []).filter((m) => {
     if (!m) return false;
     if (m.isActive === false) return false;
     if (m.name === 'Amazon') {
-      if (!MARKETPLACE_CONFIGS.Amazon.affiliateEnabled) return false;
-      const dest = m.isAffiliate && m.affiliateUrl ? m.affiliateUrl : m.url;
-      return isAllowedMarketplaceUrl('Amazon', dest);
+      return getValidAmazonAffiliateUrl(m) !== null;
     }
     if (typeof m.price !== 'number' || m.price <= 0) return false;
     return true;
@@ -63,9 +75,9 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
     return prioA - prioB;
   });
 
-  // 3. Calculate lowest price among all available in-stock offers (only when > 1 marketplace exists)
+  // 3. Calculate lowest price among all available non-Amazon in-stock offers (only when > 1 priced offer exists)
   const inStockPrices = sortedOffers
-    .filter((o) => o.inStock && typeof o.price === 'number' && o.price > 0)
+    .filter((o) => o.name !== 'Amazon' && o.inStock && typeof o.price === 'number' && o.price > 0)
     .map((o) => o.price as number);
 
   const lowestPrice = inStockPrices.length > 1 ? Math.min(...inStockPrices) : null;
@@ -107,6 +119,39 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
       {/* Marketplace Rows */}
       <div className="divide-y divide-slate-100">
         {sortedOffers.map((offer) => {
+          const buttonClasses = getButtonClasses(offer.name, false);
+
+          // Amazon row renders strictly store name + Buy on Amazon button using saved valid affiliate link (no price, MRP, discount, or stock)
+          if (offer.name === 'Amazon') {
+            const amazonUrl = getValidAmazonAffiliateUrl(offer);
+            if (!amazonUrl) return null;
+
+            return (
+              <div
+                key={offer.name}
+                className="p-4 sm:p-4.5 flex items-center justify-between gap-3.5 sm:gap-4 transition-colors hover:bg-slate-50/40"
+              >
+                <div className="flex-1 min-w-0">
+                  <span className="font-bold text-slate-900 text-sm sm:text-base">
+                    {offer.name}
+                  </span>
+                </div>
+
+                <div className="shrink-0">
+                  <a
+                    href={amazonUrl}
+                    target="_blank"
+                    rel="nofollow sponsored noopener noreferrer"
+                    className={`inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all transform hover:-translate-y-0.5 shrink-0 whitespace-nowrap ${buttonClasses}`}
+                  >
+                    <span>Buy on Amazon</span>
+                    <ExternalLink size={14} className="shrink-0" />
+                  </a>
+                </div>
+              </div>
+            );
+          }
+
           const isLowest = lowestPrice !== null && offer.price === lowestPrice && offer.inStock;
           const destination = offer.isAffiliate && offer.affiliateUrl ? offer.affiliateUrl : offer.url;
           const hasDestination = isAllowedMarketplaceUrl(offer.name, destination);
@@ -123,7 +168,7 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
               ? calculateDiscount(offer.price, offer.originalPrice)
               : 0;
 
-          const buttonClasses = getButtonClasses(offer.name, isLowest);
+          const pricedButtonClasses = getButtonClasses(offer.name, isLowest);
 
           return (
             <div
@@ -147,7 +192,7 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
                   )}
 
                   {/* Stock status indicator */}
-                  {offer.name === 'Amazon' ? <span className="text-xs text-slate-500">Check availability on Amazon</span> : offer.inStock ? (
+                  {offer.inStock ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                       <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
                       In Stock
@@ -199,7 +244,7 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
 
               {/* Right / Bottom: Pricing & Buy Button Action */}
               <div className="flex items-center justify-between sm:justify-end gap-3.5 sm:gap-4 shrink-0 w-full sm:w-auto pt-2.5 sm:pt-0 border-t border-slate-100 sm:border-0">
-                {offer.name !== 'Amazon' && <div className="text-left sm:text-right">
+                <div className="text-left sm:text-right">
                   <div className="flex items-baseline sm:flex-col sm:items-end gap-1.5 sm:gap-0">
                     <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                       ₹{offer.price!.toLocaleString('en-IN')}
@@ -210,17 +255,17 @@ export const MarketplaceComparison: React.FC<MarketplaceComparisonProps> = ({
                       </span>
                     )}
                   </div>
-                </div>}
+                </div>
 
                 <div className="shrink-0">
-                  {(offer.name === 'Amazon' || offer.inStock) && hasDestination ? (
+                  {offer.inStock && hasDestination ? (
                     <a
                       href={targetUrl}
                       target="_blank"
                       rel="noopener nofollow sponsored"
-                      className={`inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all transform hover:-translate-y-0.5 shrink-0 whitespace-nowrap ${buttonClasses}`}
+                      className={`inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all transform hover:-translate-y-0.5 shrink-0 whitespace-nowrap ${pricedButtonClasses}`}
                     >
-                      <span>{offer.name === 'Amazon' ? 'Check Price on Amazon' : `Buy on ${offer.name}`}</span>
+                      <span>{`Buy on ${offer.name}`}</span>
                       <ExternalLink size={14} className="shrink-0" />
                     </a>
                   ) : (

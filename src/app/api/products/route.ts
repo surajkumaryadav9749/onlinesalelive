@@ -5,6 +5,7 @@ import { Product } from '@/models/Product';
 import { Category } from '@/models/Category';
 import { checkAdminAuth, errorResponse, successResponse, isValidId } from '@/lib/api-helpers';
 import { revalidateCatalog } from '@/lib/revalidate';
+import { calculateDiscount } from '@/lib/deal-utils';
 
 export async function GET(req: NextRequest) {
   try {
@@ -141,17 +142,21 @@ export async function POST(req: NextRequest) {
       return errorResponse(`Product with slug '${normalizedSlug}' already exists`);
     }
 
-    // Auto-calculate discount if not provided
+    // Auto-calculate discount from price & originalPrice; guard against negative/invalid percentages
     const numPrice = Number(price);
     const numOriginal =
       originalPrice !== undefined && originalPrice !== null && String(originalPrice).trim() !== ''
         ? Number(originalPrice)
         : numPrice;
-    const calculatedDiscount =
+    const rawManualDiscount =
       discountPercent !== undefined && discountPercent !== null && String(discountPercent).trim() !== ''
         ? Number(discountPercent)
-        : numOriginal > numPrice && numOriginal > 0
-        ? Math.round(((numOriginal - numPrice) / numOriginal) * 100)
+        : NaN;
+    const calculatedDiscount =
+      numOriginal > numPrice && numPrice > 0
+        ? calculateDiscount(numPrice, numOriginal)
+        : !isNaN(rawManualDiscount) && rawManualDiscount > 0 && rawManualDiscount < 100 && numOriginal <= 0
+        ? Math.round(rawManualDiscount)
         : 0;
 
     const product = await Product.create({

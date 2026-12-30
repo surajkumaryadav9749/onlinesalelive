@@ -109,7 +109,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-contain p-4"
             />
-            {product.discountPercent > 0 && (
+            {product.discountPercent > 0 && product.discountPercent <= 100 && (
               <span className="absolute top-3 left-3 bg-red-600 text-white font-black text-sm px-2.5 py-1 rounded-lg shadow-sm">
                 {product.discountPercent}% OFF
               </span>

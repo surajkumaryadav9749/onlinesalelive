@@ -1,9 +1,7 @@
-import { TopAffiliateNotice } from '@/components/ui/TopAffiliateNotice';
+import { SiteShell } from '@/components/layout/SiteShell';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import {
   getBaseUrl,
   generateWebSiteSchema,
@@ -78,9 +76,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-        <Navbar />
-        <main className="flex-1 w-full"><TopAffiliateNotice />{children}</main>
-        <Footer />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

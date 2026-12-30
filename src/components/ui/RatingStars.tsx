@@ -51,7 +51,7 @@ export const RatingStars: React.FC<RatingStarsProps> = ({
       <span className={`font-semibold text-slate-800 ${size === 'sm' ? 'text-xs' : 'text-sm'}`}>
         {rating.toFixed(1)}
       </span>
-      {reviewCount !== undefined && (
+      {reviewCount !== undefined && reviewCount > 0 && (
         <span className={`text-slate-500 ${size === 'sm' ? 'text-xs' : 'text-sm'}`}>
           ({reviewCount.toLocaleString()})
         </span>

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -15,6 +15,8 @@ import {
   LogOut,
   ExternalLink,
   Image as ImageIcon,
+  Menu,
+  X,
 } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
 
@@ -29,6 +31,17 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 }) => {
   const pathname = usePathname();
   const router = useRouter();
+  const [openForPath, setOpenForPath] = useState<string | null>(null);
+  const mobileOpen = openForPath === pathname;
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenForPath(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
 
   const handleLogout = async () => {
     try {
@@ -52,42 +65,51 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { name: 'Comparisons', href: '/admin/comparisons', icon: GitCompare },
   ];
 
-  return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 min-h-screen">
-      {/* Brand Header */}
-      <div>
-        <div className="h-16 px-6 flex items-center border-b border-slate-800">
-          <Logo size="sm" theme="dark" subtitle="Admin CMS" href="/admin" />
-        </div>
-
-        {/* Navigation Links */}
-        <nav className="p-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.exact
-              ? pathname === item.href
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-orange-600 text-white shadow-xs'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-                }`}
-              >
-                <Icon size={16} className={isActive ? 'text-white' : 'text-slate-400'} />
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
-        </nav>
+  const renderSidebarContent = (isMobileDrawer: boolean) => (
+    <>
+      {/* Brand Header (pinned) */}
+      <div className="h-16 px-6 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <Logo size="sm" theme="dark" subtitle="Admin CMS" href="/admin" />
+        {isMobileDrawer && (
+          <button
+            type="button"
+            onClick={() => setOpenForPath(null)}
+            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label="Close admin navigation"
+          >
+            <X size={18} />
+          </button>
+        )}
       </div>
 
-      {/* Footer Info & Actions */}
-      <div className="p-4 border-t border-slate-800 space-y-3">
+      {/* Navigation Links (scrolls independently if items exceed viewport height) */}
+      <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+          return (
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={() => isMobileDrawer && setOpenForPath(null)}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                isActive
+                  ? 'bg-orange-600 text-white shadow-xs'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              }`}
+            >
+              <Icon size={16} className={isActive ? 'text-white' : 'text-slate-400'} />
+              <span>{item.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Footer Info & Actions (pinned) */}
+      <div className="p-4 border-t border-slate-800 space-y-3 shrink-0">
         {/* Admin identity */}
         <div className="px-2 py-1.5 bg-slate-950/60 rounded-xl border border-slate-800/80">
           <div className="text-xs font-bold text-slate-200 truncate">{adminName}</div>
@@ -106,6 +128,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           </Link>
 
           <button
+            type="button"
             onClick={handleLogout}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer"
           >
@@ -114,6 +137,44 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           </button>
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile Top Bar with Drawer Toggle */}
+      <div className="md:hidden h-14 px-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0 z-30">
+        <Logo size="sm" theme="dark" subtitle="Admin CMS" href="/admin" />
+        <button
+          type="button"
+          onClick={() => setOpenForPath(pathname)}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
+          aria-label="Open admin navigation"
+          aria-expanded={mobileOpen}
+        >
+          <Menu size={16} />
+          <span>Menu</span>
+        </button>
+      </div>
+
+      {/* Mobile Drawer Overlay */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            onClick={() => setOpenForPath(null)}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 w-64 max-w-[80vw] h-dvh bg-slate-900 border-r border-slate-800 flex flex-col overflow-hidden shadow-2xl">
+            {renderSidebarContent(true)}
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop Fixed-Height Sidebar */}
+      <aside className="hidden md:flex w-64 h-full bg-slate-900 border-r border-slate-800 flex-col shrink-0 overflow-hidden">
+        {renderSidebarContent(false)}
+      </aside>
+    </>
   );
 };

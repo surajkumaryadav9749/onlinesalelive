@@ -205,122 +205,7 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
       aria-label="Shop by Deals, Budget & Categories"
     >
       {/* ==================================================== */}
-      {/* ROW 1: 50%+ OFF CATEGORIES                           */}
-      {/* ==================================================== */}
-      {discountCategories.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
-        <h2 className="text-lg font-bold text-slate-900">50%+ Off Categories</h2>
-        <p className="text-sm text-slate-600">No qualifying discounts are currently published. Amazon prices and discounts must be checked on Amazon.</p>
-        <Link href="/products?minDiscount=50" className="text-sm text-orange-700 underline">Explore discount filters</Link>
-      </div>}
-      {discountCategories.length > 0 && (
-        <div className="space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shadow-2xs shrink-0">
-                <Flame size={18} />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 tracking-tight">
-                  50%+ Off Categories
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 line-clamp-1 sm:line-clamp-none">
-                  Categories with verified active deals at half-price or more
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/products?minDiscount=50"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-orange-600 hover:text-orange-700 hover:underline transition-colors shrink-0"
-            >
-              <span>View All 50%+ Deals</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          {/* Mobile: 2-column grid showing all qualifying category cards */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:hidden">
-            {discountCategories.map((item) => renderDiscountCategoryCard(item, true))}
-          </div>
-
-          {/* Desktop & Tablet: Horizontal carousel shelf */}
-          <div className="hidden md:block">
-            <ShelfContainer ariaLabel="50%+ Off Categories">
-              {discountCategories.map((item) => renderDiscountCategoryCard(item, false))}
-            </ShelfContainer>
-          </div>
-        </div>
-      )}
-
-      {/* ==================================================== */}
-      {/* ROW 2: BUDGET CATEGORIES                             */}
-      {/* ==================================================== */}
-      {visibleBudgets.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-2xs">
-                <IndianRupee size={18} />
-              </div>
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                  Shop by Budget
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500">
-                  Browse budget collections. Amazon listings without verified pricing are excluded.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <ShelfContainer ariaLabel="Shop by Budget">
-            {visibleBudgets.map((tier: BudgetTierItem) => (
-              <Link
-                key={tier.amount}
-                href={tier.href}
-                className="group relative shrink-0 w-36 sm:w-44 bg-linear-to-b from-white via-emerald-50/20 to-emerald-50/50 rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-lg hover:border-emerald-500 hover:-translate-y-1 transition-all duration-200 snap-start flex flex-col justify-between overflow-hidden"
-                aria-label={`Browse products under ₹${tier.amount}`}
-              >
-                {/* Background watermark icon */}
-                <div className="absolute -right-3 -bottom-3 text-emerald-200/35 pointer-events-none group-hover:scale-110 group-hover:text-emerald-300/40 transition-transform duration-300">
-                  <IndianRupee size={88} strokeWidth={1.5} />
-                </div>
-
-                {/* Graphic Header */}
-                <div className="relative z-10 flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded-md">
-                    Under
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-500">
-                    {tier.count > 0 ? `${tier.count} ${tier.count === 1 ? 'item' : 'items'}` : 'Explore'}
-                  </span>
-                </div>
-
-                {/* Big Budget Value Display */}
-                <div className="relative z-10 my-4 text-center">
-                  <div className="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-emerald-700 transition-colors flex items-center justify-center">
-                    <span>₹{tier.amount}</span>
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                    Budget Store
-                  </div>
-                </div>
-
-                {/* Footer Action */}
-                <div className="relative z-10 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold text-emerald-700 group-hover:text-emerald-800">
-                  <span>Explore</span>
-                  <ArrowRight
-                    size={13}
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </div>
-              </Link>
-            ))}
-          </ShelfContainer>
-        </div>
-      )}
-
-      {/* ==================================================== */}
-      {/* ROW 3: ALL CATEGORIES                                */}
+      {/* ROW 1: SHOP BY CATEGORY                              */}
       {/* ==================================================== */}
       {categories.length > 0 && (
         <div className="space-y-4">
@@ -395,6 +280,121 @@ export const HomeDealsBudgetCategories: React.FC<HomeDealsBudgetCategoriesProps>
               );
             })}
           </ShelfContainer>
+        </div>
+      )}
+
+      {/* ==================================================== */}
+      {/* ROW 2: SHOP BY BUDGET                                */}
+      {/* ==================================================== */}
+      {visibleBudgets.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-2xs">
+                <IndianRupee size={18} />
+              </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                  Shop by Budget
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500">
+                  Browse budget collections. Amazon listings without verified pricing are excluded.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ShelfContainer ariaLabel="Shop by Budget">
+            {visibleBudgets.map((tier: BudgetTierItem) => (
+              <Link
+                key={tier.amount}
+                href={tier.href}
+                className="group relative shrink-0 w-36 sm:w-44 bg-linear-to-b from-white via-emerald-50/20 to-emerald-50/50 rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:shadow-lg hover:border-emerald-500 hover:-translate-y-1 transition-all duration-200 snap-start flex flex-col justify-between overflow-hidden"
+                aria-label={`Browse products under ₹${tier.amount}`}
+              >
+                {/* Background watermark icon */}
+                <div className="absolute -right-3 -bottom-3 text-emerald-200/35 pointer-events-none group-hover:scale-110 group-hover:text-emerald-300/40 transition-transform duration-300">
+                  <IndianRupee size={88} strokeWidth={1.5} />
+                </div>
+
+                {/* Graphic Header */}
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded-md">
+                    Under
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {tier.count > 0 ? `${tier.count} ${tier.count === 1 ? 'item' : 'items'}` : 'Explore'}
+                  </span>
+                </div>
+
+                {/* Big Budget Value Display */}
+                <div className="relative z-10 my-4 text-center">
+                  <div className="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-emerald-700 transition-colors flex items-center justify-center">
+                    <span>₹{tier.amount}</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 font-medium mt-0.5">
+                    Budget Store
+                  </div>
+                </div>
+
+                {/* Footer Action */}
+                <div className="relative z-10 pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold text-emerald-700 group-hover:text-emerald-800">
+                  <span>Explore</span>
+                  <ArrowRight
+                    size={13}
+                    className="group-hover:translate-x-1 transition-transform"
+                  />
+                </div>
+              </Link>
+            ))}
+          </ShelfContainer>
+        </div>
+      )}
+
+      {/* ==================================================== */}
+      {/* ROW 3: 50%+ OFF CATEGORIES                           */}
+      {/* ==================================================== */}
+      {discountCategories.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+        <h2 className="text-lg font-bold text-slate-900">50%+ Off Categories</h2>
+        <p className="text-sm text-slate-600">No qualifying discounts are currently published. Amazon prices and discounts must be checked on Amazon.</p>
+        <Link href="/products?minDiscount=50" className="text-sm text-orange-700 underline">Explore discount filters</Link>
+      </div>}
+      {discountCategories.length > 0 && (
+        <div className="space-y-3 sm:space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shadow-2xs shrink-0">
+                <Flame size={18} />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 tracking-tight">
+                  50%+ Off Categories
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 line-clamp-1 sm:line-clamp-none">
+                  Categories with verified active deals at half-price or more
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/products?minDiscount=50"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-orange-600 hover:text-orange-700 hover:underline transition-colors shrink-0"
+            >
+              <span>View All 50%+ Deals</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          {/* Mobile: 2-column grid showing all qualifying category cards */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:hidden">
+            {discountCategories.map((item) => renderDiscountCategoryCard(item, true))}
+          </div>
+
+          {/* Desktop & Tablet: Horizontal carousel shelf */}
+          <div className="hidden md:block">
+            <ShelfContainer ariaLabel="50%+ Off Categories">
+              {discountCategories.map((item) => renderDiscountCategoryCard(item, false))}
+            </ShelfContainer>
+          </div>
         </div>
       )}
     </section>

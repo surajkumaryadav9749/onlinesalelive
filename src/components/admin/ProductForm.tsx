@@ -173,8 +173,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({ initialData, isEdit })
     const p = parseFloat(priceVal);
     const op = parseFloat(originalPriceVal);
     let discount = 0;
-    if (!isNaN(p) && !isNaN(op) && op > p && op > 0) {
-      discount = Math.round(((op - p) / op) * 100);
+    if (!isNaN(p) && !isNaN(op) && op > p && p > 0) {
+      discount = Math.min(Math.round(((op - p) / op) * 100), 99);
     }
     setFormData((prev) => ({
       ...prev,

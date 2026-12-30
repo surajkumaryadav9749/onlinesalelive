@@ -8,6 +8,7 @@ import { Review } from '@/models/Review';
 import { checkAdminAuth, errorResponse, successResponse, isValidId } from '@/lib/api-helpers';
 import { revalidateCatalog } from '@/lib/revalidate';
 import { preserveMarketplaceFields } from '@/lib/admin-product-marketplaces';
+import { calculateDiscount } from '@/lib/deal-utils';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -90,12 +91,10 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (body.price !== undefined) existing.price = Number(body.price);
     if (body.originalPrice !== undefined) existing.originalPrice = Number(body.originalPrice);
 
-    if (existing.originalPrice > existing.price) {
-      existing.discountPercent = Math.round(
-        ((existing.originalPrice - existing.price) / existing.originalPrice) * 100
-      );
+    if (existing.originalPrice > existing.price && existing.price > 0) {
+      existing.discountPercent = calculateDiscount(existing.price, existing.originalPrice);
     } else {
-      existing.discountPercent = body.discountPercent !== undefined ? Number(body.discountPercent) : 0;
+      existing.discountPercent = 0;
     }
 
     if (body.rating !== undefined) existing.rating = Number(body.rating);
